@@ -31,6 +31,36 @@ defmodule JSV.Helpers.RegexExt do
     parse_translate(ecma_regex, <<>>)
   end
 
+  # PCRE2 10.43+ (OTP 28) can make \d, \w and \b ASCII-only while the "u" option keeps
+  # Unicode semantics for everything else. Older PCRE versions don't know these options.
+  @ascii_classes (case Regex.compile("(?aD)(?aW)", "u") do
+                    {:ok, _} -> "(?aD)(?aW)"
+                    {:error, _} -> ""
+                  end)
+
+  @doc ~S"""
+  Compiles an ECMA-262 regular expression with `translate_ecma_regex/1` and
+  Unicode semantics. As in ECMA-262, `\d`, `\w` and `\b` only match ASCII
+  characters, while `.` and property escapes such as `\p{L}` match Unicode code
+  points.
+
+  ## Examples
+
+      iex> {:ok, re} = JSV.Helpers.RegexExt.compile("^\\d+$")
+      iex> {Regex.match?(re, "42"), Regex.match?(re, "٤٢")}
+      {true, false}
+
+  """
+  @spec compile(binary) :: {:ok, Regex.t()} | {:error, term}
+  def compile(ecma_regex) when is_binary(ecma_regex) do
+    translated = translate_ecma_regex(ecma_regex)
+
+    # Without the prefix the error offsets match the given regex.
+    with {:error, _} <- Regex.compile(@ascii_classes <> translated, "u") do
+      Regex.compile(translated, "u")
+    end
+  end
+
   # Backtracking budget for a match. Legitimate matches consume roughly 3
   # steps per subject byte, so the per-byte factor leaves a wide margin while
   # keeping the budget linear in the subject size. Pathological patterns such
