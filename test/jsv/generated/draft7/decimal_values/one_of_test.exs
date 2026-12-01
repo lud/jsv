@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.DecimalValues.OneOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/oneOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/oneOf.json
   """
 
   describe "oneOf" do

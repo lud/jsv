@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/unevaluatedProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/unevaluatedProperties.json
   """
 
   describe "unevaluatedProperties true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedProperties: true
-      }
-
+      json_schema = %JSV.Schema{type: "object", unevaluatedProperties: true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -36,7 +32,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties schema" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         unevaluatedProperties: %JSV.Schema{type: "string", minLength: 3}
       }
 
@@ -65,11 +61,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
 
   describe "unevaluatedProperties false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedProperties: false
-      }
-
+      json_schema = %JSV.Schema{type: "object", unevaluatedProperties: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -90,7 +82,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with adjacent properties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         unevaluatedProperties: false
       }
@@ -115,7 +107,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with adjacent patternProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         patternProperties: %{"^foo": %JSV.Schema{type: "string"}},
         unevaluatedProperties: false
       }
@@ -140,7 +132,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with adjacent bool additionalProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         additionalProperties: true,
@@ -167,7 +158,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with adjacent non-bool additionalProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         additionalProperties: %JSV.Schema{type: "string"},
@@ -194,7 +184,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with nested properties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [%JSV.Schema{properties: %{bar: %JSV.Schema{type: "string"}}}],
         unevaluatedProperties: false
@@ -220,7 +210,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with nested patternProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [
           %JSV.Schema{patternProperties: %{"^bar": %JSV.Schema{type: "string"}}}
@@ -248,7 +238,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with nested additionalProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [%JSV.Schema{additionalProperties: true}],
         unevaluatedProperties: false
@@ -274,7 +264,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with nested unevaluatedProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [%JSV.Schema{unevaluatedProperties: true}],
         unevaluatedProperties: %JSV.Schema{type: "string", maxLength: 2}
@@ -300,7 +290,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with anyOf" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         anyOf: [
           %JSV.Schema{properties: %{bar: %{const: "bar"}}, required: ["bar"]},
@@ -342,7 +332,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with oneOf" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         oneOf: [
           %JSV.Schema{properties: %{bar: %{const: "bar"}}, required: ["bar"]},
@@ -371,7 +361,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with not" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         not: %JSV.Schema{
           not: %JSV.Schema{properties: %{bar: %{const: "bar"}}, required: ["bar"]}
@@ -393,7 +383,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with if/then/else" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         else: %JSV.Schema{
           properties: %{baz: %JSV.Schema{type: "string"}},
           required: ["baz"]
@@ -438,7 +428,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with if/then/else, then not defined" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         else: %JSV.Schema{
           properties: %{baz: %JSV.Schema{type: "string"}},
           required: ["baz"]
@@ -479,7 +469,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with if/then/else, else not defined" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         if: %JSV.Schema{properties: %{foo: %{const: "then"}}, required: ["foo"]},
         then: %JSV.Schema{
           properties: %{bar: %JSV.Schema{type: "string"}},
@@ -520,7 +510,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with dependentSchemas" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         dependentSchemas: %{
           foo: %JSV.Schema{properties: %{bar: %{const: "bar"}}, required: ["bar"]}
@@ -548,7 +538,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with boolean schemas" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [true],
         unevaluatedProperties: false
@@ -574,9 +564,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties with $ref" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{bar: %JSV.Schema{properties: %{bar: %JSV.Schema{type: "string"}}}},
         "$ref": "#/$defs/bar",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         unevaluatedProperties: false
       }
@@ -601,9 +591,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties before $ref" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{bar: %JSV.Schema{properties: %{bar: %JSV.Schema{type: "string"}}}},
         "$ref": "#/$defs/bar",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         unevaluatedProperties: false
       }
@@ -625,10 +615,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
     end
   end
 
-  describe "unevaluatedProperties with $dynamicRef" do
+  describe "unevaluatedProperties with $dynamicRef (2020)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://example.com/unevaluated-properties-with-dynamic-ref/derived",
         "$defs": %{
           baseSchema: %JSV.Schema{
@@ -673,7 +662,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties can't see inside cousins" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{properties: %{foo: true}},
           %JSV.Schema{unevaluatedProperties: false}
@@ -694,7 +682,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties can't see inside cousins (reverse order)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{unevaluatedProperties: false},
           %JSV.Schema{properties: %{foo: true}}
@@ -715,7 +702,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "nested unevaluatedProperties, outer false, inner true, properties outside" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [%JSV.Schema{unevaluatedProperties: true}],
         unevaluatedProperties: false
@@ -741,7 +728,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "nested unevaluatedProperties, outer false, inner true, properties inside" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [
           %JSV.Schema{
             properties: %{foo: %JSV.Schema{type: "string"}},
@@ -771,7 +758,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "nested unevaluatedProperties, outer true, inner false, properties outside" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{foo: %JSV.Schema{type: "string"}},
         allOf: [%JSV.Schema{unevaluatedProperties: false}],
         unevaluatedProperties: true
@@ -797,7 +784,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "nested unevaluatedProperties, outer true, inner false, properties inside" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [
           %JSV.Schema{
             properties: %{foo: %JSV.Schema{type: "string"}},
@@ -827,7 +814,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "cousin unevaluatedProperties, true and false, true with properties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [
           %JSV.Schema{
             properties: %{foo: %JSV.Schema{type: "string"}},
@@ -857,7 +844,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "cousin unevaluatedProperties, true and false, false with properties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [
           %JSV.Schema{unevaluatedProperties: true},
           %JSV.Schema{
@@ -887,9 +874,10 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "property is evaluated in an uncle schema to unevaluatedProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{
           foo: %JSV.Schema{
+            type: "object",
             properties: %{bar: %JSV.Schema{type: "string"}},
             unevaluatedProperties: false
           }
@@ -923,7 +911,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "in-place applicator siblings, allOf has unevaluated" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [%JSV.Schema{properties: %{foo: true}, unevaluatedProperties: false}],
         anyOf: [%JSV.Schema{properties: %{bar: true}}]
       }
@@ -954,7 +942,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "in-place applicator siblings, anyOf has unevaluated" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         allOf: [%JSV.Schema{properties: %{foo: true}}],
         anyOf: [%JSV.Schema{properties: %{bar: true}, unevaluatedProperties: false}]
       }
@@ -985,7 +973,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties + single cyclic ref" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
         properties: %{x: %JSV.Schema{"$ref": "#"}},
         unevaluatedProperties: false
       }
@@ -1040,7 +1028,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties + ref inside allOf / oneOf" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{
           one: %JSV.Schema{properties: %{a: true}},
           two: %JSV.Schema{properties: %{x: true}, required: ["x"]}
@@ -1114,7 +1101,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "dynamic evaluation inside nested refs" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{
           one: %JSV.Schema{
             oneOf: [
@@ -1271,11 +1257,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
 
   describe "non-object instances are valid" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedProperties: false
-      }
-
+      json_schema = %JSV.Schema{unevaluatedProperties: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -1319,11 +1301,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
 
   describe "unevaluatedProperties with null valued instance properties" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedProperties: %JSV.Schema{type: "null"}
-      }
-
+      json_schema = %JSV.Schema{unevaluatedProperties: %JSV.Schema{type: "null"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -1338,7 +1316,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties not affected by propertyNames" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         propertyNames: %JSV.Schema{maxLength: 1},
         unevaluatedProperties: %JSV.Schema{type: "number"}
       }
@@ -1363,7 +1340,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "unevaluatedProperties can see annotations from if without then and else" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         if: %JSV.Schema{patternProperties: %{foo: %JSV.Schema{type: "string"}}},
         unevaluatedProperties: false
       }
@@ -1388,7 +1364,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "dependentSchemas with unevaluatedProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{foo2: %JSV.Schema{}},
         dependentSchemas: %{
           foo: %JSV.Schema{},
@@ -1423,7 +1398,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "Evaluated properties collection needs to consider instance location" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           foo: %JSV.Schema{properties: %{bar: %JSV.Schema{type: "string"}}}
         },
@@ -1444,7 +1418,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "Evaluated properties collection needs to consider instance location with patternProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           foo: %JSV.Schema{patternProperties: %{"^bar$": %JSV.Schema{type: "string"}}}
         },
@@ -1471,7 +1444,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
   describe "Evaluated properties collection needs to consider instance location with additionalProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           foo: %JSV.Schema{additionalProperties: %JSV.Schema{type: "string"}}
         },

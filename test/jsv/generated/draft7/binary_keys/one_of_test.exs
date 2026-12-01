@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.OneOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/oneOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/oneOf.json
   """
 
   describe "oneOf" do
@@ -221,8 +221,8 @@ defmodule JSV.Generated.Draft7.BinaryKeys.OneOfTest do
     setup do
       json_schema = %{
         "oneOf" => [
-          %{"properties" => %{"bar" => true, "baz" => true}, "required" => ["bar"]},
-          %{"properties" => %{"foo" => true}, "required" => ["foo"]}
+          %{"properties" => %{"bar" => %{}, "baz" => %{}}, "required" => ["bar"]},
+          %{"properties" => %{"foo" => %{}}, "required" => ["foo"]}
         ]
       }
 

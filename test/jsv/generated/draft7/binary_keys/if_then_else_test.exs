@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.IfThenElseTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/if-then-else.json
+  Test generated from deps/json_schema_test_suite/validation/tests/if-then-else.json
   """
 
   describe "ignore if without then or else" do

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/anyOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/anyOf.json
   """
 
   describe "anyOf" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [%JSV.Schema{type: "integer"}, %JSV.Schema{minimum: 2}]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [%JSV.Schema{type: "integer"}, %JSV.Schema{minimum: 2}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -48,7 +44,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
   describe "anyOf with base schema" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "string",
         anyOf: [%JSV.Schema{maxLength: 2}, %JSV.Schema{minLength: 4}]
       }
@@ -78,11 +73,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
 
   describe "anyOf with boolean schemas, all true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [true, true]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [true, true]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -96,11 +87,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
 
   describe "anyOf with boolean schemas, some true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [true, false]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [true, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -114,11 +101,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
 
   describe "anyOf with boolean schemas, all false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [false, false]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -133,7 +116,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
   describe "anyOf complex types" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         anyOf: [
           %JSV.Schema{
             properties: %{bar: %JSV.Schema{type: "integer"}},
@@ -177,11 +159,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
 
   describe "anyOf with one empty schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -201,11 +179,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AnyOfTest do
 
   describe "nested anyOf, to check validation semantics" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        anyOf: [%JSV.Schema{anyOf: [%JSV.Schema{type: "null"}]}]
-      }
-
+      json_schema = %JSV.Schema{anyOf: [%JSV.Schema{anyOf: [%JSV.Schema{type: "null"}]}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/additionalProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/additionalProperties.json
   """
 
   describe "additionalProperties with schema" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{bar: %JSV.Schema{}, foo: %JSV.Schema{}},
         additionalProperties: %JSV.Schema{type: "boolean"}
       }
@@ -42,11 +41,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
 
   describe "additionalProperties can exist by itself" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        additionalProperties: %JSV.Schema{type: "boolean"}
-      }
-
+      json_schema = %JSV.Schema{additionalProperties: %JSV.Schema{type: "boolean"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -66,11 +61,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
 
   describe "additionalProperties are allowed by default" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        properties: %{bar: %JSV.Schema{}, foo: %JSV.Schema{}}
-      }
-
+      json_schema = %JSV.Schema{properties: %{bar: %JSV.Schema{}, foo: %JSV.Schema{}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -85,7 +76,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
   describe "additionalProperties does not look in applicators" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         additionalProperties: %JSV.Schema{type: "boolean"},
         allOf: [%JSV.Schema{properties: %{foo: %JSV.Schema{}}}]
       }
@@ -103,11 +93,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
 
   describe "additionalProperties with null valued instance properties" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        additionalProperties: %JSV.Schema{type: "null"}
-      }
-
+      json_schema = %JSV.Schema{additionalProperties: %JSV.Schema{type: "null"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -122,7 +108,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
   describe "additionalProperties with propertyNames" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         additionalProperties: %JSV.Schema{type: "number"},
         propertyNames: %JSV.Schema{maxLength: 5}
       }
@@ -147,7 +132,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AdditionalPropertiesTest do
   describe "dependentSchemas with additionalProperties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{foo2: %JSV.Schema{}},
         additionalProperties: false,
         dependentSchemas: %{

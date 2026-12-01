@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.MaxPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/maxProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/maxProperties.json
   """
 
   describe "maxProperties validation" do

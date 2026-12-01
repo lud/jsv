@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/properties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/properties.json
   """
 
   describe "object properties validation" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           bar: %JSV.Schema{type: "string"},
           foo: %JSV.Schema{type: "integer"}
@@ -63,7 +62,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
   describe "properties, patternProperties, additionalProperties interaction" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           bar: %JSV.Schema{type: "array"},
           foo: %JSV.Schema{type: "array", maxItems: 3}
@@ -127,11 +125,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
 
   describe "properties with boolean schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        properties: %{bar: false, foo: true}
-      }
-
+      json_schema = %JSV.Schema{properties: %{bar: false, foo: true}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -164,7 +158,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
   describe "properties with escaped characters" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           "foo\tbar": %JSV.Schema{type: "number"},
           "foo\nbar": %JSV.Schema{type: "number"},
@@ -210,11 +203,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
 
   describe "properties with null valued instance properties" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        properties: %{foo: %JSV.Schema{type: "null"}}
-      }
-
+      json_schema = %JSV.Schema{properties: %{foo: %JSV.Schema{type: "null"}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -229,7 +218,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertiesTest do
   describe "properties whose names are Javascript object property names" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           __proto__: %JSV.Schema{type: "number"},
           constructor: %JSV.Schema{type: "number"},

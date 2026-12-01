@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MultipleOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/multipleOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/multipleOf.json
   """
 
-  describe "by number" do
+  describe "multipleOf number" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "multipleOf" => 1.5
-      }
-
+      json_schema = %{"multipleOf" => 1.5}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -33,13 +29,9 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MultipleOfTest do
     end
   end
 
-  describe "by small number" do
+  describe "multipleOf small number" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "multipleOf" => 0.0001
-      }
-
+      json_schema = %{"multipleOf" => 0.0001}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -52,6 +44,40 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MultipleOfTest do
 
     test "0.00751 is not multiple of 0.0001", x do
       data = Decimal.new("0.00751", JsonSchemaSuite.decimal_opts())
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "multipleOf very small number" do
+    setup do
+      json_schema = %{"multipleOf" => 1.0e-8}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "4e-8 is multiple of 1e-8", x do
+      data = Decimal.new("4.0e-8", JsonSchemaSuite.decimal_opts())
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "1.5e-8 is not multiple of 1e-8", x do
+      data = Decimal.new("1.5e-8", JsonSchemaSuite.decimal_opts())
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "multipleOf when float division = inf" do
+    setup do
+      json_schema = %{"type" => "integer", "multipleOf" => 0.123456789}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "invalid, but naive implementations may raise an overflow error", x do
+      data = Decimal.new("1.0e308", JsonSchemaSuite.decimal_opts())
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.PatternTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/pattern.json
+  Test generated from deps/json_schema_test_suite/validation/tests/pattern.json
   """
 
   describe "pattern validation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "^a*$"
-      }
-
+      json_schema = %{"pattern" => "^a*$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -71,11 +67,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.PatternTest do
 
   describe "pattern is not anchored" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "a+"
-      }
-
+      json_schema = %{"pattern" => "a+"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -89,12 +81,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.PatternTest do
 
   describe "pattern with Unicode property escape requires unicode mode" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\p{Letter}+$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\p{Letter}+$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -112,6 +99,32 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.PatternTest do
     end
 
     test "Digits do not match", x do
+      data = "123"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "pattern with Unicode property escape" do
+    setup do
+      json_schema = %{"type" => "string", "pattern" => "^\\p{Letter}+$"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a valid case with a Unicode letter", x do
+      data = "π"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "another valid case with multiple Unicode letters", x do
+      data = "πλ"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an invalid case where the string contains digits", x do
       data = "123"
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)

@@ -6,12 +6,12 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MaximumTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/maximum.json
+  Test generated from deps/json_schema_test_suite/validation/tests/maximum.json
   """
 
   describe "maximum validation" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "maximum" => 3.0}
+      json_schema = %{"maximum" => 3.0}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -37,7 +37,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MaximumTest do
 
   describe "maximum validation with unsigned integer" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "maximum" => 300}
+      json_schema = %{"maximum" => 300}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -56,6 +56,32 @@ defmodule JSV.Generated.Draft202012.DecimalValues.MaximumTest do
 
     test "above the maximum is invalid", x do
       data = Decimal.new("300.5", JsonSchemaSuite.decimal_opts())
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "exclusiveMaximum validation" do
+    setup do
+      json_schema = %{"exclusiveMaximum" => 3.0}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "below the exclusiveMaximum is valid", x do
+      data = Decimal.new("2.2", JsonSchemaSuite.decimal_opts())
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "boundary point is invalid", x do
+      data = Decimal.new("3.0", JsonSchemaSuite.decimal_opts())
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "above the exclusiveMaximum is invalid", x do
+      data = Decimal.new("3.5", JsonSchemaSuite.decimal_opts())
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PatternPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/patternProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/patternProperties.json
   """
 
   describe "patternProperties validates properties matching a regex" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        patternProperties: %{"f.*o": %JSV.Schema{type: "integer"}}
-      }
-
+      json_schema = %JSV.Schema{patternProperties: %{"f.*o": %JSV.Schema{type: "integer"}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -66,7 +62,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PatternPropertiesTest do
   describe "multiple simultaneous patternProperties are validated" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         patternProperties: %{
           "a*": %JSV.Schema{type: "integer"},
           "aaa*": %JSV.Schema{maximum: 20}
@@ -117,7 +112,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PatternPropertiesTest do
   describe "regexes are not anchored by default and are case sensitive" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         patternProperties: %{
           X_: %JSV.Schema{type: "string"},
           "[0-9]{2,}": %JSV.Schema{type: "boolean"}
@@ -155,11 +149,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PatternPropertiesTest do
 
   describe "patternProperties with boolean schemas" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        patternProperties: %{"b.*": false, "f.*": true}
-      }
-
+      json_schema = %JSV.Schema{patternProperties: %{"b.*": false, "f.*": true}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -197,11 +187,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PatternPropertiesTest do
 
   describe "patternProperties with null valued instance properties" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        patternProperties: %{"^.*bar$": %JSV.Schema{type: "null"}}
-      }
-
+      json_schema = %JSV.Schema{patternProperties: %{"^.*bar$": %JSV.Schema{type: "null"}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

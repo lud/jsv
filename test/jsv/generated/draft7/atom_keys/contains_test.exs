@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.ContainsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/contains.json
+  Test generated from deps/json_schema_test_suite/validation/tests/contains.json
   """
 
   describe "contains keyword validation" do
@@ -48,6 +48,12 @@ defmodule JSV.Generated.Draft7.AtomKeys.ContainsTest do
 
     test "not array is valid", x do
       data = %{}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "not array or object is valid", x do
+      data = 42
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -118,8 +124,32 @@ defmodule JSV.Generated.Draft7.AtomKeys.ContainsTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
-    test "non-arrays are valid", x do
+    test "non-arrays are valid - string", x do
       data = "contains does not apply to strings"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-arrays are valid - object", x do
+      data = %{}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-arrays are valid - number", x do
+      data = 42
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-arrays are valid - boolean", x do
+      data = false
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-arrays are valid - null", x do
+      data = nil
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

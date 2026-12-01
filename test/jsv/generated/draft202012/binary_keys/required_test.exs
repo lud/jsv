@@ -6,17 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.RequiredTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/required.json
+  Test generated from deps/json_schema_test_suite/validation/tests/required.json
   """
 
   describe "required validation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "properties" => %{"bar" => %{}, "foo" => %{}},
-        "required" => ["foo"]
-      }
-
+      json_schema = %{"properties" => %{"bar" => %{}, "foo" => %{}}, "required" => ["foo"]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -66,11 +61,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.RequiredTest do
 
   describe "required default validation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "properties" => %{"foo" => %{}}
-      }
-
+      json_schema = %{"properties" => %{"foo" => %{}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -84,12 +75,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.RequiredTest do
 
   describe "required with empty array" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "properties" => %{"foo" => %{}},
-        "required" => []
-      }
-
+      json_schema = %{"properties" => %{"foo" => %{}}, "required" => []}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -104,7 +90,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.RequiredTest do
   describe "required with escaped characters" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "required" => ["foo\nbar", "foo\"bar", "foo\\bar", "foo\rbar", "foo\tbar", "foo\fbar"]
       }
 
@@ -135,11 +120,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.RequiredTest do
 
   describe "required properties whose names are Javascript object property names" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "required" => ["__proto__", "toString", "constructor"]
-      }
-
+      json_schema = %{"required" => ["__proto__", "toString", "constructor"]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

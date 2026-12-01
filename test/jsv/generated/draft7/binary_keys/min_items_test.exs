@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.MinItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/minItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/minItems.json
   """
 
   describe "minItems validation" do

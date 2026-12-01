@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/allOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/allOf.json
   """
 
   describe "allOf" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{
             properties: %{bar: %JSV.Schema{type: "integer"}},
@@ -57,7 +56,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
   describe "allOf with base schema" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{bar: %JSV.Schema{type: "integer"}},
         required: ["bar"],
         allOf: [
@@ -109,11 +107,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf simple types" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{maximum: 30}, %JSV.Schema{minimum: 20}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{maximum: 30}, %JSV.Schema{minimum: 20}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -133,11 +127,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with boolean schemas, all true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [true, true]
-      }
-
+      json_schema = %JSV.Schema{allOf: [true, true]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -151,11 +141,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with boolean schemas, some false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [true, false]
-      }
-
+      json_schema = %JSV.Schema{allOf: [true, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -169,11 +155,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with boolean schemas, all false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [false, false]
-      }
-
+      json_schema = %JSV.Schema{allOf: [false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -187,11 +169,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with one empty schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -205,11 +183,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with two empty schemas" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{}, %JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{}, %JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -223,11 +197,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with the first empty schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{}, %JSV.Schema{type: "number"}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{}, %JSV.Schema{type: "number"}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -247,11 +217,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "allOf with the last empty schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -271,11 +237,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
 
   describe "nested allOf, to check validation semantics" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [%JSV.Schema{allOf: [%JSV.Schema{type: "null"}]}]
-      }
-
+      json_schema = %JSV.Schema{allOf: [%JSV.Schema{allOf: [%JSV.Schema{type: "null"}]}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -296,7 +258,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.AllOfTest do
   describe "allOf combined with anyOf, oneOf" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [%JSV.Schema{multipleOf: 2}],
         anyOf: [%JSV.Schema{multipleOf: 3}],
         oneOf: [%JSV.Schema{multipleOf: 5}]

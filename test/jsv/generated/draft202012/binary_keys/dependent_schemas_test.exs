@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DependentSchemasTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/dependentSchemas.json
+  Test generated from deps/json_schema_test_suite/validation/tests/dependentSchemas.json
   """
 
   describe "single dependency" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "dependentSchemas" => %{
           "bar" => %{
             "properties" => %{
@@ -78,11 +77,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DependentSchemasTest do
 
   describe "boolean subschemas" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "dependentSchemas" => %{"bar" => false, "foo" => true}
-      }
-
+      json_schema = %{"dependentSchemas" => %{"bar" => false, "foo" => true}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -112,10 +107,9 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DependentSchemasTest do
     end
   end
 
-  describe "dependencies with escaped characters" do
+  describe "dependents with escaped characters" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "dependentSchemas" => %{
           "foo\tbar" => %{"minProperties" => 4},
           "foo'bar" => %{"required" => ["foo\"bar"]}
@@ -154,7 +148,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DependentSchemasTest do
   describe "dependent subschema incompatible with root" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "properties" => %{"foo" => %{}},
         "dependentSchemas" => %{
           "foo" => %{"properties" => %{"bar" => %{}}, "additionalProperties" => false}

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/items.json
+  Test generated from deps/json_schema_test_suite/validation/tests/items.json
   """
 
   describe "a schema given for items" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: %JSV.Schema{type: "integer"}
-      }
-
+      json_schema = %JSV.Schema{items: %JSV.Schema{type: "integer"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -45,13 +41,56 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
   end
 
-  describe "items with boolean schema (true)" do
+  describe "a schema given for prefixItems" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: true
+        prefixItems: [%JSV.Schema{type: "integer"}, %JSV.Schema{type: "string"}]
       }
 
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "correct types", x do
+      data = [1, "foo"]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "wrong types", x do
+      data = ["foo", 1]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "incomplete array of items", x do
+      data = [1]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "array with additional items", x do
+      data = [1, "foo", true]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "empty array", x do
+      data = []
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "JavaScript pseudo-array is valid", x do
+      data = %{"0" => "invalid", "1" => "valid", "length" => 2}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "items with boolean schema (true)" do
+    setup do
+      json_schema = %JSV.Schema{items: true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -71,11 +110,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
 
   describe "items with boolean schema (false)" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: false
-      }
-
+      json_schema = %JSV.Schema{items: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -93,10 +128,35 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
   end
 
+  describe "prefixItems with boolean schemas" do
+    setup do
+      json_schema = %JSV.Schema{prefixItems: [true, false]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "array with one item is valid", x do
+      data = [1]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "array with two items is invalid", x do
+      data = [1, "foo"]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "empty array is valid", x do
+      data = []
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "items and subitems" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{
           item: %JSV.Schema{
             type: "array",
@@ -187,7 +247,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
   describe "nested items" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "array",
         items: %JSV.Schema{
           type: "array",
@@ -221,10 +280,37 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
   end
 
-  describe "prefixItems with no additional items allowed" do
+  describe "items with null instance elements" do
+    setup do
+      json_schema = %JSV.Schema{items: %JSV.Schema{type: "null"}}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "allows null elements", x do
+      data = [nil]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "prefixItems with null instance elements" do
+    setup do
+      json_schema = %JSV.Schema{prefixItems: [%JSV.Schema{type: "null"}]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "allows null elements", x do
+      data = [nil]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "prefixItems with no additional items permitted" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         items: false,
         prefixItems: [%JSV.Schema{}, %JSV.Schema{}, %JSV.Schema{}]
       }
@@ -264,10 +350,23 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
   end
 
+  describe "additional items are allowed by default" do
+    setup do
+      json_schema = %JSV.Schema{prefixItems: [%JSV.Schema{type: "integer"}]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "only the first item is validated", x do
+      data = [1, "foo", false]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "items does not look in applicators, valid case" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [%JSV.Schema{prefixItems: [%JSV.Schema{minimum: 3}]}],
         items: %JSV.Schema{minimum: 5}
       }
@@ -292,7 +391,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
   describe "prefixItems validation adjusts the starting index for items" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         items: %JSV.Schema{type: "integer"},
         prefixItems: [%JSV.Schema{type: "string"}]
       }
@@ -314,14 +412,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
   end
 
-  describe "items with heterogeneous array" do
+  describe "prefixItems with heterogeneous array" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: false,
-        prefixItems: [%JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{items: false, prefixItems: [%JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -333,24 +426,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.ItemsTest do
     end
 
     test "valid instance", x do
-      data = [nil]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
-  describe "items with null instance elements" do
-    setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: %JSV.Schema{type: "null"}
-      }
-
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "allows null elements", x do
       data = [nil]
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)

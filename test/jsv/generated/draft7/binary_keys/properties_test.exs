@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.PropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/properties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/properties.json
   """
 
   describe "object properties validation" do

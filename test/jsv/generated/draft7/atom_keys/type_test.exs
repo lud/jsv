@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/type.json
+  Test generated from deps/json_schema_test_suite/validation/tests/type.json
   """
 
   describe "integer type matches integers" do
@@ -18,12 +18,6 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
 
     test "an integer is an integer", x do
       data = 1
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "a float with zero fractional part is an integer", x do
-      data = 1.0
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -71,6 +65,20 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
     end
   end
 
+  describe "integer type matches integers (6)" do
+    setup do
+      json_schema = %JSV.Schema{type: "integer"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a float with zero fractional part is an integer", x do
+      data = 1.0
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "number type matches numbers" do
     setup do
       json_schema = %JSV.Schema{type: "number"}
@@ -84,7 +92,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
-    test "a float with zero fractional part is a number (and an integer)", x do
+    test "a float with zero fractional part is a number", x do
       data = 1.0
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
@@ -431,6 +439,26 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
     end
   end
 
+  describe "type as array with one item" do
+    setup do
+      json_schema = %JSV.Schema{type: ["string"]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "number is invalid", x do
+      data = 123
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "multiple types can be specified in an array" do
     setup do
       json_schema = %JSV.Schema{type: ["integer", "string"]}
@@ -476,26 +504,6 @@ defmodule JSV.Generated.Draft7.AtomKeys.TypeTest do
 
     test "null is invalid", x do
       data = nil
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
-  describe "type as array with one item" do
-    setup do
-      json_schema = %JSV.Schema{type: ["string"]}
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "string is valid", x do
-      data = "foo"
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "number is invalid", x do
-      data = 123
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

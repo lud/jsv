@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.UniqueItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/uniqueItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/uniqueItems.json
   """
 
   describe "uniqueItems validation" do
@@ -120,18 +120,6 @@ defmodule JSV.Generated.Draft7.AtomKeys.UniqueItemsTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
-    test "1 and true are unique", x do
-      data = [1, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "0 and false are unique", x do
-      data = [0, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
     test "[1] and [true] are unique", x do
       data = [[1], [true]]
       expected_valid = true
@@ -188,6 +176,100 @@ defmodule JSV.Generated.Draft7.AtomKeys.UniqueItemsTest do
 
     test "{\"a\": true} and {\"a\": 1} are unique", x do
       data = [%{"a" => true}, %{"a" => 1}]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "uniqueItems=false validation" do
+    setup do
+      json_schema = %JSV.Schema{uniqueItems: false}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "unique array of integers is valid", x do
+      data = [1, 2]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array of integers is valid", x do
+      data = [1, 1]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "numbers are unique if mathematically unequal", x do
+      data = [1.0, 1.0, 1]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "false is not equal to zero", x do
+      data = [0, false]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "true is not equal to one", x do
+      data = [1, true]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique array of objects is valid", x do
+      data = [%{"foo" => "bar"}, %{"foo" => "baz"}]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array of objects is valid", x do
+      data = [%{"foo" => "bar"}, %{"foo" => "bar"}]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique array of nested objects is valid", x do
+      data = [
+        %{"foo" => %{"bar" => %{"baz" => true}}},
+        %{"foo" => %{"bar" => %{"baz" => false}}}
+      ]
+
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array of nested objects is valid", x do
+      data = [
+        %{"foo" => %{"bar" => %{"baz" => true}}},
+        %{"foo" => %{"bar" => %{"baz" => true}}}
+      ]
+
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique array of arrays is valid", x do
+      data = [["foo"], ["bar"]]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array of arrays is valid", x do
+      data = [["foo"], ["foo"]]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique heterogeneous types are valid", x do
+      data = [%{}, [1], true, nil, 1]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique heterogeneous types are valid", x do
+      data = [%{}, [1], true, nil, %{}, 1]
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -292,112 +374,6 @@ defmodule JSV.Generated.Draft7.AtomKeys.UniqueItemsTest do
     test "extra items are invalid even if unique", x do
       data = [false, true, nil]
       expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
-  describe "uniqueItems=false validation" do
-    setup do
-      json_schema = %JSV.Schema{uniqueItems: false}
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "unique array of integers is valid", x do
-      data = [1, 2]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array of integers is valid", x do
-      data = [1, 1]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "numbers are unique if mathematically unequal", x do
-      data = [1.0, 1.0, 1]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "false is not equal to zero", x do
-      data = [0, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "true is not equal to one", x do
-      data = [1, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique array of objects is valid", x do
-      data = [%{"foo" => "bar"}, %{"foo" => "baz"}]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array of objects is valid", x do
-      data = [%{"foo" => "bar"}, %{"foo" => "bar"}]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique array of nested objects is valid", x do
-      data = [
-        %{"foo" => %{"bar" => %{"baz" => true}}},
-        %{"foo" => %{"bar" => %{"baz" => false}}}
-      ]
-
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array of nested objects is valid", x do
-      data = [
-        %{"foo" => %{"bar" => %{"baz" => true}}},
-        %{"foo" => %{"bar" => %{"baz" => true}}}
-      ]
-
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique array of arrays is valid", x do
-      data = [["foo"], ["bar"]]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array of arrays is valid", x do
-      data = [["foo"], ["foo"]]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "1 and true are unique", x do
-      data = [1, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "0 and false are unique", x do
-      data = [0, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique heterogeneous types are valid", x do
-      data = [%{}, [1], true, nil, 1]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique heterogeneous types are valid", x do
-      data = [%{}, [1], true, nil, %{}, 1]
-      expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end

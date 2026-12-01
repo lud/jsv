@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.AdditionalPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/additionalProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/additionalProperties.json
   """
 
   describe "additionalProperties with schema" do
@@ -101,6 +101,30 @@ defmodule JSV.Generated.Draft7.AtomKeys.AdditionalPropertiesTest do
     test "allows null values", x do
       data = %{"foo" => nil}
       expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "additionalProperties with propertyNames" do
+    setup do
+      json_schema = %JSV.Schema{
+        additionalProperties: %JSV.Schema{type: "number"},
+        propertyNames: %JSV.Schema{maxLength: 5}
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "Valid against both keywords", x do
+      data = %{"apple" => 4}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "Valid against propertyNames, but not additionalProperties", x do
+      data = %{"fig" => 2, "pear" => "available"}
+      expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end

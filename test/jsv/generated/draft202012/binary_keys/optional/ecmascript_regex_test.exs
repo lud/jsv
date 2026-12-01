@@ -6,17 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/optional/ecmascript-regex.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/ecmascript-regex.json
   """
 
   describe "ECMA 262 regex $ does not match trailing newline" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^abc$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^abc$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -36,12 +31,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 regex converts \\t to horizontal tab" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\t$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\t$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -61,12 +51,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 regex escapes control codes with \\c and upper letter" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\cC$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\cC$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -86,12 +71,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 regex escapes control codes with \\c and lower letter" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\cc$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\cc$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -111,12 +91,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\d matches ascii digits only" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\d$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\d$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -142,12 +117,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\D matches everything but ascii digits" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\D$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\D$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -173,12 +143,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\w matches ascii letters only" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\w$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\w$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -198,12 +163,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\W matches everything but ascii letters" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\W$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\W$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -223,12 +183,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\s matches whitespace" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\s$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\s$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -296,12 +251,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "ECMA 262 \\S matches everything but whitespace" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "pattern" => "^\\S$"
-      }
-
+      json_schema = %{"type" => "string", "pattern" => "^\\S$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -369,11 +319,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "patterns always use unicode semantics with pattern" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "\\p{Letter}cole"
-      }
-
+      json_schema = %{"pattern" => "\\p{Letter}cole"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -413,11 +359,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "\\w in patterns matches [A-Za-z0-9_], not unicode letters" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "\\wcole"
-      }
-
+      json_schema = %{"pattern" => "\\wcole"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -457,11 +399,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "pattern with ASCII ranges" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "[a-z]cole"
-      }
-
+      json_schema = %{"pattern" => "[a-z]cole"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -493,11 +431,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
 
   describe "\\d in pattern matches [0-9], not unicode digits" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "pattern" => "^\\d+$"
-      }
-
+      json_schema = %{"pattern" => "^\\d+$"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -524,9 +458,8 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
   describe "patterns always use unicode semantics with patternProperties" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "type" => "object",
-        "patternProperties" => %{"\\p{Letter}cole" => true},
+        "patternProperties" => %{"\\p{Letter}cole" => %{}},
         "additionalProperties" => false
       }
 
@@ -562,9 +495,8 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
   describe "\\w in patternProperties matches [A-Za-z0-9_], not unicode letters" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "type" => "object",
-        "patternProperties" => %{"\\wcole" => true},
+        "patternProperties" => %{"\\wcole" => %{}},
         "additionalProperties" => false
       }
 
@@ -600,9 +532,8 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
   describe "patternProperties with ASCII ranges" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "type" => "object",
-        "patternProperties" => %{"[a-z]cole" => true},
+        "patternProperties" => %{"[a-z]cole" => %{}},
         "additionalProperties" => false
       }
 
@@ -632,9 +563,8 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.Optional.EcmascriptRegexTest do
   describe "\\d in patternProperties matches [0-9], not unicode digits" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "type" => "object",
-        "patternProperties" => %{"^\\d+$" => true},
+        "patternProperties" => %{"^\\d+$" => %{}},
         "additionalProperties" => false
       }
 

@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DynamicRefTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/optional/dynamicRef.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/dynamicRef.json
   """
 
-  describe "$dynamicRef skips over intermediate resources - pointer reference across resource boundary" do
+  describe "$dynamicRef skips over intermediate resources - pointer reference across resource boundary (2020)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://test.json-schema.org/dynamic-ref-skips-intermediate-resource/optional/main",
         "$defs": %{
           bar: %JSV.Schema{

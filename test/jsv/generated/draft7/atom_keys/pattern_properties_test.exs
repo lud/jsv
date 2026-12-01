@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.PatternPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/patternProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/patternProperties.json
   """
 
   describe "patternProperties validates properties matching a regex" do

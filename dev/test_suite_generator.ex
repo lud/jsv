@@ -8,56 +8,14 @@ defmodule JSV.TestSuiteGenerator do
 
   @moduledoc false
 
-  @root_suites_dir Path.join([File.cwd!(), "deps", "json_schema_test_suite", "tests"])
+  @root_suites_dir Path.join([File.cwd!(), "deps", "json_schema_test_suite", "validation", "tests"])
 
   defp enabled_specific_202012 do
-    %{
-      "anchor.json" => [],
-      "content.json" => [],
-      "defs.json" => [],
-      "dependentRequired.json" => [],
-      "dependentSchemas.json" => [],
-      "dynamicRef.json" => [],
-      "maxContains.json" => [],
-      "minContains.json" => [],
-      "prefixItems.json" => [],
-      "unevaluatedItems.json" => [],
-      "unevaluatedProperties.json" => [],
-      "vocabulary.json" => [],
-
-      # Optional
-
-      "optional/anchor.json" => [],
-      "optional/no-schema.json" => [],
-      "optional/dependencies-compatibility.json" => [],
-      "optional/dynamicRef.json" => [],
-      "optional/refOfUnknownKeyword.json" => [],
-
-      # Formats
-
-      "optional/format-assertion.json" => [],
-      "optional/format/duration.json" => [
-        schema_build_opts: [formats: true],
-        elixir: "~> 1.17"
-      ],
-      "optional/format/uuid.json" => [schema_build_opts: [formats: true]],
-
-      # Unsupported
-
-      "optional/format/ecmascript-regex.json" => :unsupported
-    }
+    %{}
   end
 
   defp enabled_specific_7 do
-    %{
-      "additionalItems.json" => [],
-      "definitions.json" => [],
-      "dependencies.json" => [],
-
-      # Unsupported
-
-      "optional/content.json" => :unsupported
-    }
+    %{}
   end
 
   defp enabled_common do
@@ -71,17 +29,23 @@ defmodule JSV.TestSuiteGenerator do
         ]
       ],
       "allOf.json" => [],
+      "anchor.json" => [],
+      "anchor-legacy.json" => [],
       "anyOf.json" => [],
       "boolean_schema.json" => [],
       "const.json" => [decimal_ignore: true],
       "contains.json" => [],
+      "content.json" => [],
       "default.json" => [],
+      "dependentRequired.json" => [],
+      "dependentSchemas.json" => [],
+      "dynamicRef.json" => [],
       "enum.json" => [decimal_ignore: true],
-      "exclusiveMaximum.json" => [],
-      "exclusiveMinimum.json" => [],
-      "format.json" => [],
+      "id.json" => [],
+      "id-legacy.json" => [],
       "if-then-else.json" => [],
       "infinite-loop-detection.json" => [],
+      "infinite-loop-detection-legacy.json" => [],
       "items.json" => [],
       "maximum.json" => [],
       "maxItems.json" => [],
@@ -104,48 +68,47 @@ defmodule JSV.TestSuiteGenerator do
       "properties.json" => [],
       "propertyNames.json" => [],
       "ref.json" => [],
-      "refRemote.json" => [],
+      "ref-legacy.json" => [],
       "required.json" => [],
       "type.json" => [],
+      "unevaluatedItems.json" => [],
+      "unevaluatedProperties.json" => [],
       "uniqueItems.json" => [],
+      "vocabulary.json" => [],
 
-      # Optional
+      # Formats. Format assertion is enabled with the "format-assertion" tag on
+      # test cases.
 
-      "optional/bignum.json" => [],
-      "optional/id.json" => [],
-      "optional/ecmascript-regex.json" => [
+      "format-date.json" => [],
+      "format-date-time.json" => [
         ignore: [
-          # PCRE doesn't count U+FEFF as whitespace and doesn't know \p{digit}.
-          "zero-width whitespace matches",
-          "zero-width whitespace does not match",
-          "pattern with non-ASCII digits",
-          "patternProperties with non-ASCII digits"
+          "a valid date-time with a leap second, UTC",
+          "a valid date-time with a leap second, with minus offset"
         ]
       ],
-
-      # Formats
-
-      "optional/format/date.json" => [schema_build_opts: [formats: true]],
-      "optional/format/email.json" => [schema_build_opts: [formats: true]],
-      "optional/format/hostname.json" => [
-        schema_build_opts: [formats: true],
+      "format-duration.json" => [elixir: "~> 1.17"],
+      "format-email.json" => [],
+      "format-hostname.json" => [
         ignore: [
           "exceeds maximum label length",
           "a host name with a component too long"
         ]
       ],
-      "optional/format/ipv4.json" => [schema_build_opts: [formats: true]],
-      "optional/format/ipv6.json" => [schema_build_opts: [formats: true]],
-      "optional/format/iri-reference.json" => [schema_build_opts: [formats: true]],
-      "optional/format/iri.json" => [schema_build_opts: [formats: true]],
-      "optional/format/json-pointer.json" => [schema_build_opts: [formats: true]],
-      "optional/format/regex.json" => [schema_build_opts: [formats: true]],
-      "optional/format/relative-json-pointer.json" => [schema_build_opts: [formats: true]],
-      "optional/format/unknown.json" => [schema_build_opts: [formats: true]],
-      "optional/format/uri-reference.json" => [schema_build_opts: [formats: true]],
-      "optional/format/uri-template.json" => [schema_build_opts: [formats: true]],
-      "optional/format/uri.json" => [
-        schema_build_opts: [formats: true],
+      "format-ipv4.json" => [],
+      "format-ipv6.json" => [],
+      "format-iri.json" => [],
+      "format-iri-reference.json" => [],
+      "format-json-pointer.json" => [],
+      "format-regex.json" => [],
+      "format-relative-json-pointer.json" => [],
+      "format-time.json" => [
+        ignore: [
+          # Elixir does not support RFC 3339 §4.3 "-00:00" unknown local offset
+          "time with unknown local offset is valid"
+        ]
+      ],
+      "format-unknown.json" => [],
+      "format-uri.json" => [
         ignore: [
           # LDAP URL with IPv6 and ?-separated query fields, valid but rejected by Erlang's uri_string.
           # Test name "a valid URL" is too generic so we ignore by data
@@ -155,28 +118,52 @@ defmodule JSV.TestSuiteGenerator do
           end
         ]
       ],
-      "optional/format/time.json" => [
-        schema_build_opts: [formats: true],
-        ignore: [
-          # Elixir built-in calendar does not support leap seconds
-          "valid leap second, large positive time-offset",
-          "valid leap second, positive time-offset",
-          "valid leap second, zero time-offset",
-          "valid leap second, large negative time-offset",
-          "a valid time string with leap second, Zulu",
-          "valid leap second, negative time-offset",
+      "format-uri-reference.json" => [],
+      "format-uri-template.json" => [],
+      "format-uuid.json" => [],
 
-          # Elixir does not support RFC 3339 §4.3 "-00:00" unknown local offset
-          "time with unknown local offset is valid"
-        ]
-      ],
-      "optional/format/date-time.json" => [
-        schema_build_opts: [formats: true],
+      # Optional
+
+      "optional/bignum.json" => [
         ignore: [
-          "a valid date-time with a leap second, UTC",
-          "a valid date-time with a leap second, with minus offset"
+          # High precision decimals are parsed as floats
+          "below the exclusive maximum is valid",
+          "above the exclusive minimum is valid",
+          "enum comparison with high precision",
+          "const comparison with high precision",
+          "distinct high-precision decimals are unique",
+          "arrays containing distinct decimals are unique",
+          "objects containing distinct decimals are unique",
+          "all integers are multiples of 0.5, if overflow is handled"
         ]
       ],
+      "optional/dependencies-compatibility.json" => [],
+      "optional/dynamicRef.json" => [],
+      "optional/ecmascript-regex.json" => [
+        ignore: [
+          # PCRE doesn't count U+FEFF as whitespace and doesn't know \p{digit}.
+          "zero-width whitespace matches",
+          "zero-width whitespace does not match",
+          "pattern with non-ASCII digits",
+          "patternProperties with non-ASCII digits"
+        ]
+      ],
+      "optional/format-assertion.json" => [],
+      "optional/non-schemas.json" => [
+        ignore: [
+          # The resolver scans schemas under unknown keywords, see the
+          # architecture problems below.
+          "$id inside an unknown keyword is not a real identifier",
+          "$id inside an unknown keyword is not a real identifier ($defs)"
+        ]
+      ],
+      "optional/zero-terminated-floats.json" => [],
+
+      # Content assertion is not supported
+      "optional/content.json" => :unsupported,
+
+      # Elixir built-in calendar does not support leap seconds
+      "optional/format-time.json" => :unsupported,
 
       # Architecture problems
 
@@ -193,18 +180,33 @@ defmodule JSV.TestSuiteGenerator do
       # schema and tag the "real" schemas we find, and then when a path points to
       # a definition with "$id" inside we check if the tag is present, or we
       # disregard that "$id".
-      "optional/unknownKeyword.json" => :unsupported,
 
       # Unsupported
+
+      # Regex format is validated by PCRE, not as ECMA 262
+      "optional/format-regex.json" => :unsupported,
 
       # The idn-email.json file contains a lone UTF-16 surrogate escape
       # ("\ud800") in a test data string. Such a code point cannot be
       # represented in UTF-8, so the strict OTP JSON decoder rejects the whole
       # file and we cannot even decode it to generate the other tests.
-      "optional/format/idn-email.json" => :unsupported,
-      "optional/format/idn-hostname.json" => :unsupported,
+      "format-idn-email.json" => :unsupported,
+      "format-idn-hostname.json" => :unsupported,
       "optional/float-overflow.json" => :unsupported,
-      "optional/non-bmp-regex.json" => :unsupported
+      "optional/non-bmp-regex.json" => :unsupported,
+
+      # No test cases for draft-07 or 2020-12
+
+      "disallow.json" => :unsupported,
+      "extends.json" => :unsupported,
+      "format-color.json" => :unsupported,
+      "format-host-name.json" => :unsupported,
+      "format-ip-address.json" => :unsupported,
+      "recursiveRef.json" => :unsupported,
+      "proposals/propertyDependencies/additionalProperties.json" => :unsupported,
+      "proposals/propertyDependencies/dynamicRef.json" => :unsupported,
+      "proposals/propertyDependencies/propertyDependencies.json" => :unsupported,
+      "proposals/propertyDependencies/unevaluatedProperties.json" => :unsupported
     }
   end
 
@@ -253,7 +255,7 @@ defmodule JSV.TestSuiteGenerator do
 
           setup do
             json_schema = <%= render_ordered_schema(suite_case.schema, @suite_flavor) %>
-            schema = JsonSchemaSuite.build_schema(json_schema, <%= inspect(@schema_build_opts, limit: :infinity, pretty: true) %>)
+            schema = JsonSchemaSuite.build_schema(json_schema, <%= render_build_opts(suite_case) %>)
             {:ok, json_schema: json_schema, schema: schema}
           end
 
@@ -346,8 +348,17 @@ defmodule JSV.TestSuiteGenerator do
     "https://json-schema.org/draft/2020-12/schema"
   end
 
+  defp dialect_version("draft7") do
+    7
+  end
+
+  defp dialect_version("draft2020-12") do
+    2020
+  end
+
   def stream_cases(enabled_cases, suite_name, suite_flavor) do
-    suite_dir = suite_dir!(suite_name)
+    suite_dir = suite_dir!()
+    version = dialect_version(suite_name)
 
     suite_dir
     |> Path.join("**/**.json")
@@ -380,14 +391,14 @@ defmodule JSV.TestSuiteGenerator do
     |> Stream.flat_map(fn item ->
       %{path: path, opts: opts} = item
 
-      case marshall_file(path, suite_flavor, opts) do
+      case marshall_file(path, version, suite_flavor, opts) do
         [] -> []
         test_cases -> [Map.put(item, :test_cases, test_cases)]
       end
     end)
   end
 
-  defp marshall_file(source_path, suite_flavor, opts) do
+  defp marshall_file(source_path, version, suite_flavor, opts) do
     ignore = Keyword.get(opts, :ignore, [])
 
     ignore =
@@ -411,14 +422,15 @@ defmodule JSV.TestSuiteGenerator do
       []
     else
       elixir = Keyword.get(opts, :elixir, nil)
-      do_marshall_file(source_path, suite_flavor, ignore, elixir)
+      do_marshall_file(source_path, version, suite_flavor, ignore, elixir)
     end
   end
 
-  defp do_marshall_file(source_path, suite_flavor, ignored, elixir) do
-    source_path
-    |> File.read!()
-    |> decode_json()
+  defp do_marshall_file(source_path, version, suite_flavor, ignored, elixir) do
+    %{"tests" => suite_cases} = source_path |> File.read!() |> decode_json()
+
+    suite_cases
+    |> Enum.filter(&compatible?(Map.get(&1, "compatibility"), version))
     |> Enum.flat_map(fn suite_case ->
       %{"description" => sc_desc, "schema" => schema, "tests" => tests} = suite_case
       suite_case_ignored? = ignored?(suite_case, ignored)
@@ -452,8 +464,48 @@ defmodule JSV.TestSuiteGenerator do
       if all_ignored? do
         []
       else
-        [%{description: sc_desc, schema: schema, tests: tests, elixir_version_check: elixir}]
+        [
+          %{
+            description: sc_desc,
+            schema: schema,
+            tests: tests,
+            elixir_version_check: elixir,
+            external_schemas: Map.get(suite_case, "externalSchemas", %{}),
+            tags_build_opts: tags_build_opts(Map.get(suite_case, "tags", []))
+          }
+        ]
       end
+    end)
+  end
+
+  # Implements the "Compatibility matching" algorithm from the test suite README
+  defp compatible?(nil, _version) do
+    true
+  end
+
+  defp compatible?(compatibility, version) do
+    compatibility
+    |> String.split(",")
+    |> Enum.reduce_while(true, fn constraint, _ ->
+      {valid?, constraint_version} =
+        case constraint do
+          "<=" <> v -> {version <= String.to_integer(v), String.to_integer(v)}
+          "=" <> v -> {version == String.to_integer(v), String.to_integer(v)}
+          v -> {version >= String.to_integer(v), String.to_integer(v)}
+        end
+
+      if version <= constraint_version do
+        {:halt, valid?}
+      else
+        {:cont, valid?}
+      end
+    end)
+  end
+
+  defp tags_build_opts(tags) do
+    Enum.flat_map(tags, fn
+      "format-assertion" -> [formats: true]
+      "format-annotation" -> [formats: false]
     end)
   end
 
@@ -551,12 +603,10 @@ defmodule JSV.TestSuiteGenerator do
     :contains_decimal -> true
   end
 
-  def suite_dir!(suite) do
-    path = Path.join(@root_suites_dir, suite)
-
-    case File.dir?(path) do
-      true -> path
-      false -> raise ArgumentError, "unknown suite #{suite}, could not find directory #{path}"
+  def suite_dir!() do
+    case File.dir?(@root_suites_dir) do
+      true -> @root_suites_dir
+      false -> raise ArgumentError, "could not find test suite directory #{@root_suites_dir}"
     end
   end
 
@@ -572,7 +622,7 @@ defmodule JSV.TestSuiteGenerator do
     print_list =
       paths
       |> Enum.sort_by(fn
-        "optional/format/" <> _ = rel_path -> {2, rel_path}
+        "proposals/" <> _ = rel_path -> {2, rel_path}
         "optional/" <> _ = rel_path -> {1, rel_path}
         rel_path -> {0, rel_path}
       end)
@@ -609,8 +659,13 @@ defmodule JSV.TestSuiteGenerator do
     case_build_opts = get_in(mod_info, [:opts, :schema_build_opts]) || []
     schema_build_opts = Keyword.merge(schema_options, case_build_opts)
 
+    test_cases =
+      Enum.map(mod_info.test_cases, fn suite_case ->
+        Map.put(suite_case, :schema_build_opts, Keyword.merge(schema_build_opts, suite_case.tags_build_opts))
+      end)
+
     assigns =
-      Map.merge(mod_info, %{module_name: module_name, schema_build_opts: schema_build_opts, suite_flavor: suite_flavor})
+      Map.merge(mod_info, %{module_name: module_name, test_cases: test_cases, suite_flavor: suite_flavor})
 
     module_contents = module_template(assigns)
     module_path = module_path(module_name)
@@ -651,24 +706,39 @@ defmodule JSV.TestSuiteGenerator do
     end
   end
 
-  defp render_ordered_schema(schema, suite_flavor) when is_map(schema) do
+  defp render_ordered_schema(schema, suite_flavor) do
+    schema
+    |> prepare_schema(suite_flavor)
+    |> inspect(pretty: true, limit: :infinity, printable_limit: :infinity)
+  end
+
+  defp prepare_schema(schema, suite_flavor) when is_map(schema) do
     # For all flavors the wrapper will render the keys in a preferred order.
 
     # For now we support Decimal in data but not in the schema, so here it is
     # always a float.
 
-    schema =
-      Traverse.postwalk(schema, fn
-        {:struct, %FloatWrapper{} = fw, _} -> FloatWrapper.as_json_decoded(fw)
-        {:val, value} when is_map(value) and not is_struct(value) -> ValueDumper.wrap(value, suite_flavor)
-        {_, x} when not is_struct(x) -> x
-      end)
-
-    inspect(schema, pretty: true, limit: :infinity, printable_limit: :infinity)
+    Traverse.postwalk(schema, fn
+      {:struct, %FloatWrapper{} = fw, _} -> FloatWrapper.as_json_decoded(fw)
+      {:val, value} when is_map(value) and not is_struct(value) -> ValueDumper.wrap(value, suite_flavor)
+      {_, x} when not is_struct(x) -> x
+    end)
   end
 
-  defp render_ordered_schema(schema, _) when is_boolean(schema) do
-    inspect(schema, pretty: true, limit: :infinity, printable_limit: :infinity)
+  defp prepare_schema(schema, _) when is_boolean(schema) do
+    schema
+  end
+
+  # External schemas are always rendered with binary keys as they are returned
+  # by the resolver.
+  defp render_build_opts(%{schema_build_opts: opts, external_schemas: external_schemas}) do
+    opts =
+      case map_size(external_schemas) do
+        0 -> opts
+        _ -> opts ++ [external_schemas: prepare_schema(external_schemas, :default)]
+      end
+
+    inspect(opts, pretty: true, limit: :infinity, printable_limit: :infinity)
   end
 
   defp render_test_data(data, suite_flavor) do

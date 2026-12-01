@@ -1,0 +1,25 @@
+# credo:disable-for-this-file Credo.Check.Readability.LargeNumbers
+# credo:disable-for-this-file Credo.Check.Readability.StringSigils
+
+defmodule JSV.Generated.Draft7.DecimalValues.FormatIpv4Test do
+  alias JSV.Test.JsonSchemaSuite
+  use ExUnit.Case, async: true
+
+  @moduledoc """
+  Test generated from deps/json_schema_test_suite/validation/tests/format-ipv4.json
+  """
+
+  describe "validation of non-string IP addresses" do
+    setup do
+      json_schema = %{"format" => "ipv4"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "all string formats ignore floats", x do
+      data = Decimal.new("13.7", JsonSchemaSuite.decimal_opts())
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+end

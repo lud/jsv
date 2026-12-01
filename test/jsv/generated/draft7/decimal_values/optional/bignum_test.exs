@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.DecimalValues.Optional.BignumTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/optional/bignum.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/bignum.json
   """
 
   describe "float comparison with high precision" do
@@ -32,6 +32,58 @@ defmodule JSV.Generated.Draft7.DecimalValues.Optional.BignumTest do
 
     test "comparison works for very negative numbers", x do
       data = Decimal.new("-972783798187987123879878123.188781371", JsonSchemaSuite.decimal_opts())
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "uniqueItems comparison with high precision" do
+    setup do
+      json_schema = %{"uniqueItems" => true}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "the same high-precision decimal is not unique", x do
+      data = [
+        Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts()),
+        Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts())
+      ]
+
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "trailing zeroes do not make decimals unique", x do
+      data = [
+        Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts()),
+        Decimal.new("0.1234567891234567890", JsonSchemaSuite.decimal_opts())
+      ]
+
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "arrays containing the same decimal are not unique", x do
+      data = [
+        [Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts())],
+        [Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts())]
+      ]
+
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "objects containing the same decimal are not unique", x do
+      data = [
+        %{
+          "value" => Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts())
+        },
+        %{
+          "value" => Decimal.new("0.123456789123456789", JsonSchemaSuite.decimal_opts())
+        }
+      ]
+
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

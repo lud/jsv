@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/oneOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/oneOf.json
   """
 
   describe "oneOf" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [%{"type" => "integer"}, %{"minimum" => 2}]
-      }
-
+      json_schema = %{"oneOf" => [%{"type" => "integer"}, %{"minimum" => 2}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -47,12 +43,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with base schema" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string",
-        "oneOf" => [%{"minLength" => 2}, %{"maxLength" => 4}]
-      }
-
+      json_schema = %{"type" => "string", "oneOf" => [%{"minLength" => 2}, %{"maxLength" => 4}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -78,11 +69,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, all true" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [true, true, true]
-      }
-
+      json_schema = %{"oneOf" => [true, true, true]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -96,11 +83,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, one true" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [true, false, false]
-      }
-
+      json_schema = %{"oneOf" => [true, false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -114,11 +97,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, more than one true" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [true, true, false]
-      }
-
+      json_schema = %{"oneOf" => [true, true, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -132,11 +111,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, all false" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [false, false, false]
-      }
-
+      json_schema = %{"oneOf" => [false, false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -151,7 +126,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
   describe "oneOf complex types" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "oneOf" => [
           %{"properties" => %{"bar" => %{"type" => "integer"}}, "required" => ["bar"]},
           %{"properties" => %{"foo" => %{"type" => "string"}}, "required" => ["foo"]}
@@ -189,11 +163,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "oneOf with empty schema" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [%{"type" => "number"}, %{}]
-      }
-
+      json_schema = %{"oneOf" => [%{"type" => "number"}, %{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -214,7 +184,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
   describe "oneOf with required" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "type" => "object",
         "oneOf" => [%{"required" => ["foo", "bar"]}, %{"required" => ["foo", "baz"]}]
       }
@@ -251,10 +220,9 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
   describe "oneOf with missing optional property" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "oneOf" => [
-          %{"properties" => %{"bar" => true, "baz" => true}, "required" => ["bar"]},
-          %{"properties" => %{"foo" => true}, "required" => ["foo"]}
+          %{"properties" => %{"bar" => %{}, "baz" => %{}}, "required" => ["bar"]},
+          %{"properties" => %{"foo" => %{}}, "required" => ["foo"]}
         ]
       }
 
@@ -289,11 +257,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.OneOfTest do
 
   describe "nested oneOf, to check validation semantics" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "oneOf" => [%{"oneOf" => [%{"type" => "null"}]}]
-      }
-
+      json_schema = %{"oneOf" => [%{"oneOf" => [%{"type" => "null"}]}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

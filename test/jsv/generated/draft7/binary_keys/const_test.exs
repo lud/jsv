@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.ConstTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/const.json
+  Test generated from deps/json_schema_test_suite/validation/tests/const.json
   """
 
   describe "const validation" do

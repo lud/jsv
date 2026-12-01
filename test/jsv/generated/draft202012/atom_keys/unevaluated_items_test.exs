@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/unevaluatedItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/unevaluatedItems.json
   """
 
   describe "unevaluatedItems true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedItems: true
-      }
-
+      json_schema = %JSV.Schema{unevaluatedItems: true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -35,11 +31,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "unevaluatedItems false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedItems: false
-      }
-
+      json_schema = %JSV.Schema{unevaluatedItems: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -59,11 +51,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "unevaluatedItems as schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedItems: %JSV.Schema{type: "string"}
-      }
-
+      json_schema = %JSV.Schema{unevaluatedItems: %JSV.Schema{type: "string"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -89,12 +77,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "unevaluatedItems with uniform items" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        items: %JSV.Schema{type: "string"},
-        unevaluatedItems: false
-      }
-
+      json_schema = %JSV.Schema{items: %JSV.Schema{type: "string"}, unevaluatedItems: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -106,14 +89,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with tuple" do
+  describe "unevaluatedItems with tuple (prefixItems)" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        prefixItems: [%JSV.Schema{type: "string"}],
-        unevaluatedItems: false
-      }
-
+      json_schema = %JSV.Schema{prefixItems: [%JSV.Schema{type: "string"}], unevaluatedItems: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -134,7 +112,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems with items and prefixItems" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         items: true,
         prefixItems: [%JSV.Schema{type: "string"}],
         unevaluatedItems: false
@@ -154,7 +131,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems with items" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         items: %JSV.Schema{type: "number"},
         unevaluatedItems: %JSV.Schema{type: "string"}
       }
@@ -176,10 +152,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with nested tuple" do
+  describe "unevaluatedItems with nested tuple (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [%JSV.Schema{prefixItems: [true, %JSV.Schema{type: "number"}]}],
         prefixItems: [%JSV.Schema{type: "string"}],
         unevaluatedItems: false
@@ -205,7 +180,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems with nested items" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         anyOf: [%JSV.Schema{items: %JSV.Schema{type: "string"}}, true],
         unevaluatedItems: %JSV.Schema{type: "boolean"}
       }
@@ -236,7 +210,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems with nested prefixItems and items" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [%JSV.Schema{items: true, prefixItems: [%JSV.Schema{type: "string"}]}],
         unevaluatedItems: false
       }
@@ -258,10 +231,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with nested unevaluatedItems" do
+  describe "unevaluatedItems with nested unevaluatedItems (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{prefixItems: [%JSV.Schema{type: "string"}]},
           %JSV.Schema{unevaluatedItems: true}
@@ -286,10 +258,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with anyOf" do
+  describe "unevaluatedItems with anyOf (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         anyOf: [
           %JSV.Schema{prefixItems: [true, %{const: "bar"}]},
           %JSV.Schema{prefixItems: [true, true, %{const: "baz"}]}
@@ -327,10 +298,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with oneOf" do
+  describe "unevaluatedItems with oneOf (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         oneOf: [
           %JSV.Schema{prefixItems: [true, %{const: "bar"}]},
           %JSV.Schema{prefixItems: [true, %{const: "baz"}]}
@@ -356,10 +326,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with not" do
+  describe "unevaluatedItems with not (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         not: %JSV.Schema{not: %JSV.Schema{prefixItems: [true, %{const: "bar"}]}},
         prefixItems: [%{const: "foo"}],
         unevaluatedItems: false
@@ -376,10 +345,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with if/then/else" do
+  describe "unevaluatedItems with if/then/else (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         else: %JSV.Schema{prefixItems: [true, true, true, %{const: "else"}]},
         if: %JSV.Schema{prefixItems: [true, %{const: "bar"}]},
         prefixItems: [%{const: "foo"}],
@@ -418,12 +386,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "unevaluatedItems with boolean schemas" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        allOf: [true],
-        unevaluatedItems: false
-      }
-
+      json_schema = %JSV.Schema{allOf: [true], unevaluatedItems: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -441,10 +404,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with $ref" do
+  describe "unevaluatedItems with $ref (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{bar: %JSV.Schema{prefixItems: [true, %JSV.Schema{type: "string"}]}},
         "$ref": "#/$defs/bar",
         prefixItems: [%JSV.Schema{type: "string"}],
@@ -468,10 +430,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems before $ref" do
+  describe "unevaluatedItems before $ref (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{bar: %JSV.Schema{prefixItems: [true, %JSV.Schema{type: "string"}]}},
         "$ref": "#/$defs/bar",
         prefixItems: [%JSV.Schema{type: "string"}],
@@ -495,10 +456,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems with $dynamicRef" do
+  describe "unevaluatedItems with $dynamicRef (2020-12)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://example.com/unevaluated-items-with-dynamic-ref/derived",
         "$defs": %{
           baseSchema: %JSV.Schema{
@@ -541,10 +501,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems can't see inside cousins" do
+  describe "unevaluatedItems can't see inside cousins (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{prefixItems: [true]},
           %JSV.Schema{unevaluatedItems: false}
@@ -562,10 +521,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "item is evaluated in an uncle schema to unevaluatedItems" do
+  describe "item is evaluated in an uncle schema to unevaluatedItems (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         properties: %{
           foo: %JSV.Schema{
             prefixItems: [%JSV.Schema{type: "string"}],
@@ -601,7 +559,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems depends on adjacent contains" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         contains: %JSV.Schema{type: "string"},
         prefixItems: [true],
         unevaluatedItems: false
@@ -633,7 +590,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems depends on multiple nested contains" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         allOf: [
           %JSV.Schema{contains: %JSV.Schema{multipleOf: 2}},
           %JSV.Schema{contains: %JSV.Schema{multipleOf: 3}}
@@ -661,7 +617,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems and contains interact to control item dependency relationship" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         if: %JSV.Schema{contains: %{const: "a"}},
         then: %JSV.Schema{
           if: %JSV.Schema{contains: %{const: "b"}},
@@ -726,7 +681,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
   describe "unevaluatedItems with minContains = 0" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         contains: %JSV.Schema{type: "string"},
         minContains: 0,
         unevaluatedItems: false
@@ -763,11 +717,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "non-array instances are valid" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedItems: false
-      }
-
+      json_schema = %JSV.Schema{unevaluatedItems: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -811,11 +761,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
 
   describe "unevaluatedItems with null instance elements" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        unevaluatedItems: %JSV.Schema{type: "null"}
-      }
-
+      json_schema = %JSV.Schema{unevaluatedItems: %JSV.Schema{type: "null"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -827,10 +773,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "unevaluatedItems can see annotations from if without then and else" do
+  describe "unevaluatedItems can see annotations from if without then and else (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         if: %JSV.Schema{prefixItems: [%{const: "a"}]},
         unevaluatedItems: false
       }
@@ -852,10 +797,9 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedItemsTest do
     end
   end
 
-  describe "Evaluated items collection needs to consider instance location" do
+  describe "Evaluated items collection needs to consider instance location (prefixItems)" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         prefixItems: [%JSV.Schema{prefixItems: [true, %JSV.Schema{type: "string"}]}],
         unevaluatedItems: false
       }

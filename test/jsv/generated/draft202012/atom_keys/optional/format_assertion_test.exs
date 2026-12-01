@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.FormatAssertionTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/optional/format-assertion.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/format-assertion.json
   """
 
   describe "schema that uses custom metaschema with format-assertion: false" do
@@ -17,7 +17,28 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.FormatAssertionTest do
         format: "ipv4"
       }
 
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      schema =
+        JsonSchemaSuite.build_schema(json_schema,
+          default_meta: "https://json-schema.org/draft/2020-12/schema",
+          external_schemas: %{
+            "http://localhost:1234/draft2020-12/format-assertion-false.json" => %{
+              "$schema" => "https://json-schema.org/draft/2020-12/schema",
+              "$id" => "http://localhost:1234/draft2020-12/format-assertion-false.json",
+              "$dynamicAnchor" => "meta",
+              "$vocabulary" => %{
+                "https://json-schema.org/draft/2020-12/vocab/core" => true,
+                "https://json-schema.org/draft/2020-12/vocab/format-assertion" => false
+              },
+              "allOf" => [
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/core"},
+                %{
+                  "$ref" => "https://json-schema.org/draft/2020-12/meta/format-assertion"
+                }
+              ]
+            }
+          }
+        )
+
       {:ok, json_schema: json_schema, schema: schema}
     end
 
@@ -42,7 +63,28 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.FormatAssertionTest do
         format: "ipv4"
       }
 
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      schema =
+        JsonSchemaSuite.build_schema(json_schema,
+          default_meta: "https://json-schema.org/draft/2020-12/schema",
+          external_schemas: %{
+            "http://localhost:1234/draft2020-12/format-assertion-true.json" => %{
+              "$schema" => "https://json-schema.org/draft/2020-12/schema",
+              "$id" => "http://localhost:1234/draft2020-12/format-assertion-true.json",
+              "$dynamicAnchor" => "meta",
+              "$vocabulary" => %{
+                "https://json-schema.org/draft/2020-12/vocab/core" => true,
+                "https://json-schema.org/draft/2020-12/vocab/format-assertion" => true
+              },
+              "allOf" => [
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/core"},
+                %{
+                  "$ref" => "https://json-schema.org/draft/2020-12/meta/format-assertion"
+                }
+              ]
+            }
+          }
+        )
+
       {:ok, json_schema: json_schema, schema: schema}
     end
 

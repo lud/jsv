@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/uniqueItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/uniqueItems.json
   """
 
   describe "uniqueItems validation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "uniqueItems" => true
-      }
-
+      json_schema = %{"uniqueItems" => true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -124,18 +120,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
-    test "1 and true are unique", x do
-      data = [1, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "0 and false are unique", x do
-      data = [0, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
     test "[1] and [true] are unique", x do
       data = [[1], [true]]
       expected_valid = true
@@ -197,118 +181,9 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
     end
   end
 
-  describe "uniqueItems with an array of items" do
-    setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
-        "uniqueItems" => true
-      }
-
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "[false, true] from items array is valid", x do
-      data = [false, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[true, false] from items array is valid", x do
-      data = [true, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[false, false] from items array is not valid", x do
-      data = [false, false]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[true, true] from items array is not valid", x do
-      data = [true, true]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique array extended from [false, true] is valid", x do
-      data = [false, true, "foo", "bar"]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unique array extended from [true, false] is valid", x do
-      data = [true, false, "foo", "bar"]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array extended from [false, true] is not valid", x do
-      data = [false, true, "foo", "foo"]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "non-unique array extended from [true, false] is not valid", x do
-      data = [true, false, "foo", "foo"]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
-  describe "uniqueItems with an array of items and additionalItems=false" do
-    setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "items" => false,
-        "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
-        "uniqueItems" => true
-      }
-
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "[false, true] from items array is valid", x do
-      data = [false, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[true, false] from items array is valid", x do
-      data = [true, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[false, false] from items array is not valid", x do
-      data = [false, false]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "[true, true] from items array is not valid", x do
-      data = [true, true]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "extra items are invalid even if unique", x do
-      data = [false, true, nil]
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
   describe "uniqueItems=false validation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "uniqueItems" => false
-      }
-
+      json_schema = %{"uniqueItems" => false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -387,18 +262,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
-    test "1 and true are unique", x do
-      data = [1, true]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "0 and false are unique", x do
-      data = [0, false]
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
     test "unique heterogeneous types are valid", x do
       data = [%{}, [1], true, nil, 1]
       expected_valid = true
@@ -412,10 +275,112 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
     end
   end
 
-  describe "uniqueItems=false with an array of items" do
+  describe "uniqueItems with an array of items (prefixItems)" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
+        "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
+        "uniqueItems" => true
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "[false, true] from items array is valid", x do
+      data = [false, true]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[true, false] from items array is valid", x do
+      data = [true, false]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[false, false] from items array is not valid", x do
+      data = [false, false]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[true, true] from items array is not valid", x do
+      data = [true, true]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique array extended from [false, true] is valid", x do
+      data = [false, true, "foo", "bar"]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "unique array extended from [true, false] is valid", x do
+      data = [true, false, "foo", "bar"]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array extended from [false, true] is not valid", x do
+      data = [false, true, "foo", "foo"]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-unique array extended from [true, false] is not valid", x do
+      data = [true, false, "foo", "foo"]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "uniqueItems with prefixItems and items=false" do
+    setup do
+      json_schema = %{
+        "items" => false,
+        "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
+        "uniqueItems" => true
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "[false, true] from items array is valid", x do
+      data = [false, true]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[true, false] from items array is valid", x do
+      data = [true, false]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[false, false] from items array is not valid", x do
+      data = [false, false]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "[true, true] from items array is not valid", x do
+      data = [true, true]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "extra items are invalid even if unique", x do
+      data = [false, true, nil]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "uniqueItems=false with prefixItems" do
+    setup do
+      json_schema = %{
         "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
         "uniqueItems" => false
       }
@@ -473,10 +438,9 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.UniqueItemsTest do
     end
   end
 
-  describe "uniqueItems=false with an array of items and additionalItems=false" do
+  describe "uniqueItems=false with prefixItems and items=false" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "items" => false,
         "prefixItems" => [%{"type" => "boolean"}, %{"type" => "boolean"}],
         "uniqueItems" => false

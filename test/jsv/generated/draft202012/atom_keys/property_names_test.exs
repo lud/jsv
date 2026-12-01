@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/propertyNames.json
+  Test generated from deps/json_schema_test_suite/validation/tests/propertyNames.json
   """
 
   describe "propertyNames validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: %JSV.Schema{maxLength: 3}
-      }
-
+      json_schema = %JSV.Schema{propertyNames: %JSV.Schema{maxLength: 3}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -71,11 +67,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
 
   describe "propertyNames validation with pattern" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: %JSV.Schema{pattern: "^a+$"}
-      }
-
+      json_schema = %JSV.Schema{propertyNames: %JSV.Schema{pattern: "^a+$"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -101,11 +93,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
 
   describe "propertyNames with boolean schema true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: true
-      }
-
+      json_schema = %JSV.Schema{propertyNames: true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -125,11 +113,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
 
   describe "propertyNames with boolean schema false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: false
-      }
-
+      json_schema = %JSV.Schema{propertyNames: false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -149,11 +133,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
 
   describe "propertyNames with const" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: %{const: "foo"}
-      }
-
+      json_schema = %JSV.Schema{propertyNames: %{const: "foo"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -179,11 +159,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.PropertyNamesTest do
 
   describe "propertyNames with enum" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        propertyNames: %JSV.Schema{enum: ["foo", "bar"]}
-      }
-
+      json_schema = %JSV.Schema{propertyNames: %JSV.Schema{enum: ["foo", "bar"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

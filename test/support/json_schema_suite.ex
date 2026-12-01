@@ -157,7 +157,8 @@ defmodule JSV.Test.JsonSchemaSuite do
   end
 
   def build_schema(json_schema, build_opts) do
-    JSV.build!(json_schema, [resolver: {JSV.Test.TestResolver, [fake_opts: true]}] ++ build_opts)
+    {external_schemas, build_opts} = Keyword.pop(build_opts, :external_schemas, %{})
+    JSV.build!(json_schema, [resolver: {JSV.Test.TestResolver, external_schemas: external_schemas}] ++ build_opts)
   rescue
     # credo:disable-for-next-line Credo.Check.Warning.RaiseInsideRescue
     e -> raise build_errmsg(json_schema, e, __STACKTRACE__)

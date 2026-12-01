@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.InfiniteLoopDetectionTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/infinite-loop-detection.json
+  Test generated from deps/json_schema_test_suite/validation/tests/infinite-loop-detection.json
   """
 
   describe "evaluating the same schema location against the same data location twice is not a sign of an infinite loop" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": %{int: %JSV.Schema{type: "integer"}},
         allOf: [
           %JSV.Schema{properties: %{foo: %JSV.Schema{"$ref": "#/$defs/int"}}},

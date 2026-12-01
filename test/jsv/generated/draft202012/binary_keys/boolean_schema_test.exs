@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.BooleanSchemaTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/boolean_schema.json
+  Test generated from deps/json_schema_test_suite/validation/tests/boolean_schema.json
   """
 
   describe "boolean schema 'true'" do

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/not.json
+  Test generated from deps/json_schema_test_suite/validation/tests/not.json
   """
 
   describe "not" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "not" => %{"type" => "integer"}
-      }
-
+      json_schema = %{"not" => %{"type" => "integer"}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -35,11 +31,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "not multiple types" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "not" => %{"type" => ["integer", "boolean"]}
-      }
-
+      json_schema = %{"not" => %{"type" => ["integer", "boolean"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -66,7 +58,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
   describe "not more complex schema" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "not" => %{
           "type" => "object",
           "properties" => %{"foo" => %{"type" => "string"}}
@@ -98,11 +89,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "forbidden property" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "properties" => %{"foo" => %{"not" => %{}}}
-      }
-
+      json_schema = %{"properties" => %{"foo" => %{"not" => %{}}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -122,7 +109,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "forbid everything with empty schema" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "not" => %{}}
+      json_schema = %{"not" => %{}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -184,7 +171,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "forbid everything with boolean schema true" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "not" => true}
+      json_schema = %{"not" => true}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -246,7 +233,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "allow everything with boolean schema false" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "not" => false}
+      json_schema = %{"not" => false}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -308,11 +295,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
 
   describe "double negation" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "not" => %{"not" => %{}}
-      }
-
+      json_schema = %{"not" => %{"not" => %{}}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -327,7 +310,6 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.NotTest do
   describe "collect annotations inside a 'not', even if collection is disabled" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "not" => %{
           "$comment" =>
             "this subschema must still produce annotations internally, even though the 'not' will ultimately discard them",

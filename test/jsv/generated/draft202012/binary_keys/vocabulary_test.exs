@@ -6,21 +6,39 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.VocabularyTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/vocabulary.json
+  Test generated from deps/json_schema_test_suite/validation/tests/vocabulary.json
   """
 
-  describe "schema that uses custom metaschema with with no validation vocabulary" do
+  describe "schema that uses custom metaschema with no validation vocabulary" do
     setup do
       json_schema = %{
         "$schema" => "http://localhost:1234/draft2020-12/metaschema-no-validation.json",
-        "$id" => "https://schema/using/no/validation",
         "properties" => %{
           "badProperty" => false,
           "numberProperty" => %{"minimum" => 10}
         }
       }
 
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      schema =
+        JsonSchemaSuite.build_schema(json_schema,
+          default_meta: "https://json-schema.org/draft/2020-12/schema",
+          external_schemas: %{
+            "http://localhost:1234/draft2020-12/metaschema-no-validation.json" => %{
+              "$schema" => "https://json-schema.org/draft/2020-12/schema",
+              "$id" => "http://localhost:1234/draft2020-12/metaschema-no-validation.json",
+              "$dynamicAnchor" => "meta",
+              "$vocabulary" => %{
+                "https://json-schema.org/draft/2020-12/vocab/applicator" => true,
+                "https://json-schema.org/draft/2020-12/vocab/core" => true
+              },
+              "allOf" => [
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/applicator"},
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/core"}
+              ]
+            }
+          }
+        )
+
       {:ok, json_schema: json_schema, schema: schema}
     end
 
@@ -43,14 +61,34 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.VocabularyTest do
     end
   end
 
-  describe "ignore unrecognized optional vocabulary" do
+  describe "ignore unrecognized optional vocabulary (dynamic anchor)" do
     setup do
       json_schema = %{
         "$schema" => "http://localhost:1234/draft2020-12/metaschema-optional-vocabulary.json",
         "type" => "number"
       }
 
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      schema =
+        JsonSchemaSuite.build_schema(json_schema,
+          default_meta: "https://json-schema.org/draft/2020-12/schema",
+          external_schemas: %{
+            "http://localhost:1234/draft2020-12/metaschema-optional-vocabulary.json" => %{
+              "$schema" => "https://json-schema.org/draft/2020-12/schema",
+              "$id" => "http://localhost:1234/draft2020-12/metaschema-optional-vocabulary.json",
+              "$dynamicAnchor" => "meta",
+              "$vocabulary" => %{
+                "http://localhost:1234/draft/2020-12/vocab/custom" => false,
+                "https://json-schema.org/draft/2020-12/vocab/core" => true,
+                "https://json-schema.org/draft/2020-12/vocab/validation" => true
+              },
+              "allOf" => [
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/validation"},
+                %{"$ref" => "https://json-schema.org/draft/2020-12/meta/core"}
+              ]
+            }
+          }
+        )
+
       {:ok, json_schema: json_schema, schema: schema}
     end
 

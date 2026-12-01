@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/optional/bignum.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/bignum.json
   """
 
   describe "integer" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        type: "integer"
-      }
-
+      json_schema = %JSV.Schema{type: "integer"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -35,11 +31,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
 
   describe "number" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        type: "number"
-      }
-
+      json_schema = %JSV.Schema{type: "number"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -59,11 +51,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
 
   describe "string" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        type: "string"
-      }
-
+      json_schema = %JSV.Schema{type: "string"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -77,11 +65,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
 
   describe "maximum integer comparison" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        maximum: 18_446_744_073_709_551_615
-      }
-
+      json_schema = %JSV.Schema{maximum: 18_446_744_073_709_551_615}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -91,15 +75,17 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
+
+    test "just above the maximum is invalid", x do
+      data = 18_446_744_073_709_551_616
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
   end
 
   describe "float comparison with high precision" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        exclusiveMaximum: 9.727837981879871e26
-      }
-
+      json_schema = %JSV.Schema{exclusiveMaximum: 9.727837981879871e26}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -113,11 +99,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
 
   describe "minimum integer comparison" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        minimum: -18_446_744_073_709_551_615
-      }
-
+      json_schema = %JSV.Schema{minimum: -18_446_744_073_709_551_615}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -127,21 +109,75 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.BignumTest do
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
+
+    test "just below the minimum is invalid", x do
+      data = -18_446_744_073_709_551_616
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
   end
 
   describe "float comparison with high precision on negative numbers" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        exclusiveMinimum: -9.727837981879871e26
-      }
-
+      json_schema = %JSV.Schema{exclusiveMinimum: -9.727837981879871e26}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
 
     test "comparison works for very negative numbers", x do
       data = -9.727837981879871e26
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "uniqueItems comparison with high precision" do
+    setup do
+      json_schema = %JSV.Schema{uniqueItems: true}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "the same high-precision decimal is not unique", x do
+      data = [0.12345678912345678, 0.12345678912345678]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "trailing zeroes do not make decimals unique", x do
+      data = [0.12345678912345678, 0.12345678912345678]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "arrays containing the same decimal are not unique", x do
+      data = [[0.12345678912345678], [0.12345678912345678]]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "objects containing the same decimal are not unique", x do
+      data = [%{"value" => 0.12345678912345678}, %{"value" => 0.12345678912345678}]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "multipleOf with integers above 2^53" do
+    setup do
+      json_schema = %JSV.Schema{multipleOf: 3}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "3e20 is multiple of 3", x do
+      data = 300_000_000_000_000_000_000
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "1e20 is not multiple of 3", x do
+      data = 100_000_000_000_000_000_000
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.Optional.EcmascriptRegexTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/optional/ecmascript-regex.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/ecmascript-regex.json
   """
 
   describe "ECMA 262 regex $ does not match trailing newline" do
@@ -317,46 +317,6 @@ defmodule JSV.Generated.Draft7.AtomKeys.Optional.EcmascriptRegexTest do
     end
   end
 
-  describe "patterns always use unicode semantics with pattern" do
-    setup do
-      json_schema = %JSV.Schema{pattern: "\\p{Letter}cole"}
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "ascii character in json string", x do
-      data =
-        "Les hivers de mon enfance etaient des saisons longues, longues. Nous vivions en trois lieux: l'ecole, l'eglise et la patinoire; mais la vraie vie etait sur la patinoire."
-
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "literal unicode character in json string", x do
-      data =
-        "Les hivers de mon enfance étaient des saisons longues, longues. Nous vivions en trois lieux: l'école, l'église et la patinoire; mais la vraie vie était sur la patinoire."
-
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unicode character in hex format in string", x do
-      data =
-        "Les hivers de mon enfance étaient des saisons longues, longues. Nous vivions en trois lieux: l'école, l'église et la patinoire; mais la vraie vie était sur la patinoire."
-
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unicode matching is case-sensitive", x do
-      data =
-        "LES HIVERS DE MON ENFANCE ÉTAIENT DES SAISONS LONGUES, LONGUES. NOUS VIVIONS EN TROIS LIEUX: L'ÉCOLE, L'ÉGLISE ET LA PATINOIRE; MAIS LA VRAIE VIE ÉTAIT SUR LA PATINOIRE."
-
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
   describe "\\w in patterns matches [A-Za-z0-9_], not unicode letters" do
     setup do
       json_schema = %JSV.Schema{pattern: "\\wcole"}
@@ -455,48 +415,11 @@ defmodule JSV.Generated.Draft7.AtomKeys.Optional.EcmascriptRegexTest do
     end
   end
 
-  describe "patterns always use unicode semantics with patternProperties" do
-    setup do
-      json_schema = %JSV.Schema{
-        type: "object",
-        patternProperties: %{"\\p{Letter}cole": true},
-        additionalProperties: false
-      }
-
-      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
-      {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "ascii character in json string", x do
-      data = %{"l'ecole" => "pas de vraie vie"}
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "literal unicode character in json string", x do
-      data = %{"l'école" => "pas de vraie vie"}
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unicode character in hex format in string", x do
-      data = %{"l'école" => "pas de vraie vie"}
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-
-    test "unicode matching is case-sensitive", x do
-      data = %{"L'ÉCOLE" => "PAS DE VRAIE VIE"}
-      expected_valid = false
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
-    end
-  end
-
   describe "\\w in patternProperties matches [A-Za-z0-9_], not unicode letters" do
     setup do
       json_schema = %JSV.Schema{
         type: "object",
-        patternProperties: %{"\\wcole": true},
+        patternProperties: %{"\\wcole": %JSV.Schema{}},
         additionalProperties: false
       }
 
@@ -533,7 +456,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.Optional.EcmascriptRegexTest do
     setup do
       json_schema = %JSV.Schema{
         type: "object",
-        patternProperties: %{"[a-z]cole": true},
+        patternProperties: %{"[a-z]cole": %JSV.Schema{}},
         additionalProperties: false
       }
 
@@ -564,7 +487,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.Optional.EcmascriptRegexTest do
     setup do
       json_schema = %JSV.Schema{
         type: "object",
-        patternProperties: %{"^\\d+$": true},
+        patternProperties: %{"^\\d+$": %JSV.Schema{}},
         additionalProperties: false
       }
 

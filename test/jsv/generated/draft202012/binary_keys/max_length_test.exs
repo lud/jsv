@@ -6,12 +6,12 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.MaxLengthTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/maxLength.json
+  Test generated from deps/json_schema_test_suite/validation/tests/maxLength.json
   """
 
   describe "maxLength validation" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "maxLength" => 2}
+      json_schema = %{"maxLength" => 2}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -49,11 +49,7 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.MaxLengthTest do
 
   describe "maxLength validation with a decimal" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "maxLength" => 2.0
-      }
-
+      json_schema = %{"maxLength" => 2.0}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

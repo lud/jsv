@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.MinItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/minItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/minItems.json
   """
 
   describe "minItems validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        minItems: 1
-      }
-
+      json_schema = %JSV.Schema{minItems: 1}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -47,11 +43,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.MinItemsTest do
 
   describe "minItems validation with a decimal" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        minItems: 1.0
-      }
-
+      json_schema = %JSV.Schema{minItems: 1.0}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

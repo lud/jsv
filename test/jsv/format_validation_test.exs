@@ -3,8 +3,24 @@ defmodule JSV.FormatValidationTest do
   alias JSV.ValidationError
   use ExUnit.Case, async: true
 
+  @external_schemas %{
+    "http://localhost:1234/draft2020-12/format-assertion-true.json" => %{
+      "$id" => "http://localhost:1234/draft2020-12/format-assertion-true.json",
+      "$schema" => "https://json-schema.org/draft/2020-12/schema",
+      "$vocabulary" => %{
+        "https://json-schema.org/draft/2020-12/vocab/core" => true,
+        "https://json-schema.org/draft/2020-12/vocab/format-assertion" => true
+      },
+      "$dynamicAnchor" => "meta",
+      "allOf" => [
+        %{"$ref" => "https://json-schema.org/draft/2020-12/meta/core"},
+        %{"$ref" => "https://json-schema.org/draft/2020-12/meta/format-assertion"}
+      ]
+    }
+  }
+
   defp build_schema(json_schema, opts \\ []) do
-    JSV.build(json_schema, [resolver: JSV.Test.TestResolver] ++ opts)
+    JSV.build(json_schema, [resolver: {JSV.Test.TestResolver, external_schemas: @external_schemas}] ++ opts)
   end
 
   defp raw_for_format(format) do

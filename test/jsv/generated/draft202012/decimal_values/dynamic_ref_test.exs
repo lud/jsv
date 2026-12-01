@@ -6,13 +6,12 @@ defmodule JSV.Generated.Draft202012.DecimalValues.DynamicRefTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/dynamicRef.json
+  Test generated from deps/json_schema_test_suite/validation/tests/dynamicRef.json
   """
 
-  describe "multiple dynamic paths to the $dynamicRef keyword" do
+  describe "multiple dynamic paths to the $dynamicRef keyword (2020)" do
     setup do
       json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
         "$id" => "https://test.json-schema.org/dynamic-ref-with-multiple-paths/main",
         "$defs" => %{
           "genericList" => %{

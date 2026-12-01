@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.RequiredTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/required.json
+  Test generated from deps/json_schema_test_suite/validation/tests/required.json
   """
 
   describe "required validation" do

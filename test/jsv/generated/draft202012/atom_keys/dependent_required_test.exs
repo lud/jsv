@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/dependentRequired.json
+  Test generated from deps/json_schema_test_suite/validation/tests/dependentRequired.json
   """
 
   describe "single dependency" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependentRequired: %{bar: ["foo"]}
-      }
-
+      json_schema = %JSV.Schema{dependentRequired: %{bar: ["foo"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -65,11 +61,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
 
   describe "empty dependents" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependentRequired: %{bar: []}
-      }
-
+      json_schema = %JSV.Schema{dependentRequired: %{bar: []}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -95,11 +87,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
 
   describe "multiple dependents required" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependentRequired: %{quux: ["foo", "bar"]}
-      }
-
+      json_schema = %JSV.Schema{dependentRequired: %{quux: ["foo", "bar"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -144,7 +132,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
   describe "dependencies with escaped characters" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         dependentRequired: %{"foo\nbar": ["foo\rbar"], "foo\"bar": ["foo'bar"]}
       }
 

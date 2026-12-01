@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.PatternTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/pattern.json
+  Test generated from deps/json_schema_test_suite/validation/tests/pattern.json
   """
 
   describe "pattern validation" do

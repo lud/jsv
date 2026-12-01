@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.MaxPropertiesTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/maxProperties.json
+  Test generated from deps/json_schema_test_suite/validation/tests/maxProperties.json
   """
 
   describe "maxProperties validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        maxProperties: 2
-      }
-
+      json_schema = %JSV.Schema{maxProperties: 2}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -59,11 +55,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.MaxPropertiesTest do
 
   describe "maxProperties validation with a decimal" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        maxProperties: 2.0
-      }
-
+      json_schema = %JSV.Schema{maxProperties: 2.0}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -83,11 +75,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.MaxPropertiesTest do
 
   describe "maxProperties = 0 means the object is empty" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        maxProperties: 0
-      }
-
+      json_schema = %JSV.Schema{maxProperties: 0}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

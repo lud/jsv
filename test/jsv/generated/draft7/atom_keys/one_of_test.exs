@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.AtomKeys.OneOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/oneOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/oneOf.json
   """
 
   describe "oneOf" do
@@ -234,8 +234,11 @@ defmodule JSV.Generated.Draft7.AtomKeys.OneOfTest do
     setup do
       json_schema = %JSV.Schema{
         oneOf: [
-          %JSV.Schema{properties: %{bar: true, baz: true}, required: ["bar"]},
-          %JSV.Schema{properties: %{foo: true}, required: ["foo"]}
+          %JSV.Schema{
+            properties: %{bar: %JSV.Schema{}, baz: %JSV.Schema{}},
+            required: ["bar"]
+          },
+          %JSV.Schema{properties: %{foo: %JSV.Schema{}}, required: ["foo"]}
         ]
       }
 

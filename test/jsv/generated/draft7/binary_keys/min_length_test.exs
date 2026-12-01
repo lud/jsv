@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.MinLengthTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/minLength.json
+  Test generated from deps/json_schema_test_suite/validation/tests/minLength.json
   """
 
   describe "minLength validation" do

@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/optional/dependencies-compatibility.json
+  Test generated from deps/json_schema_test_suite/validation/tests/optional/dependencies-compatibility.json
   """
 
   describe "single dependency" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependencies: %{bar: ["foo"]}
-      }
-
+      json_schema = %JSV.Schema{dependencies: %{bar: ["foo"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -65,11 +61,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
 
   describe "empty dependents" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependencies: %{bar: []}
-      }
-
+      json_schema = %JSV.Schema{dependencies: %{bar: []}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -95,11 +87,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
 
   describe "multiple dependents required" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependencies: %{quux: ["foo", "bar"]}
-      }
-
+      json_schema = %JSV.Schema{dependencies: %{quux: ["foo", "bar"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -143,11 +131,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
 
   describe "dependencies with escaped characters" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependencies: %{"foo\nbar": ["foo\rbar"], "foo\"bar": ["foo'bar"]}
-      }
-
+      json_schema = %JSV.Schema{dependencies: %{"foo\nbar": ["foo\rbar"], "foo\"bar": ["foo'bar"]}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -180,7 +164,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
   describe "single schema dependency" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         dependencies: %{
           bar: %JSV.Schema{
             properties: %{
@@ -246,11 +229,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
 
   describe "boolean subschemas" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        dependencies: %{bar: false, foo: true}
-      }
-
+      json_schema = %JSV.Schema{dependencies: %{bar: false, foo: true}}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -283,7 +262,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.DependenciesCompatibilityT
   describe "schema dependencies with escaped characters" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         dependencies: %{
           "foo\tbar": %JSV.Schema{minProperties: 4},
           "foo'bar": %JSV.Schema{required: ["foo\"bar"]}

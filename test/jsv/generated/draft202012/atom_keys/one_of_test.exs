@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/oneOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/oneOf.json
   """
 
   describe "oneOf" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [%JSV.Schema{type: "integer"}, %JSV.Schema{minimum: 2}]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [%JSV.Schema{type: "integer"}, %JSV.Schema{minimum: 2}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -48,7 +44,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
   describe "oneOf with base schema" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "string",
         oneOf: [%JSV.Schema{minLength: 2}, %JSV.Schema{maxLength: 4}]
       }
@@ -78,11 +73,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, all true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [true, true, true]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [true, true, true]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -96,11 +87,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, one true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [true, false, false]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [true, false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -114,11 +101,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, more than one true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [true, true, false]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [true, true, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -132,11 +115,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "oneOf with boolean schemas, all false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [false, false, false]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [false, false, false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -151,7 +130,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
   describe "oneOf complex types" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         oneOf: [
           %JSV.Schema{
             properties: %{bar: %JSV.Schema{type: "integer"}},
@@ -195,11 +173,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "oneOf with empty schema" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [%JSV.Schema{type: "number"}, %JSV.Schema{}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -220,7 +194,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
   describe "oneOf with required" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "object",
         oneOf: [
           %JSV.Schema{required: ["foo", "bar"]},
@@ -260,10 +233,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
   describe "oneOf with missing optional property" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         oneOf: [
-          %JSV.Schema{properties: %{bar: true, baz: true}, required: ["bar"]},
-          %JSV.Schema{properties: %{foo: true}, required: ["foo"]}
+          %JSV.Schema{
+            properties: %{bar: %JSV.Schema{}, baz: %JSV.Schema{}},
+            required: ["bar"]
+          },
+          %JSV.Schema{properties: %{foo: %JSV.Schema{}}, required: ["foo"]}
         ]
       }
 
@@ -298,11 +273,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.OneOfTest do
 
   describe "nested oneOf, to check validation semantics" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        oneOf: [%JSV.Schema{oneOf: [%JSV.Schema{type: "null"}]}]
-      }
-
+      json_schema = %JSV.Schema{oneOf: [%JSV.Schema{oneOf: [%JSV.Schema{type: "null"}]}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

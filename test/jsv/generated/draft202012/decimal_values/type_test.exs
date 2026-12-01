@@ -6,24 +6,14 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/type.json
+  Test generated from deps/json_schema_test_suite/validation/tests/type.json
   """
 
   describe "integer type matches integers" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "integer"
-      }
-
+      json_schema = %{"type" => "integer"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
-    end
-
-    test "a float with zero fractional part is an integer", x do
-      data = Decimal.new("1.0", JsonSchemaSuite.decimal_opts())
-      expected_valid = true
-      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
     test "a float is not an integer", x do
@@ -33,18 +23,28 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
     end
   end
 
-  describe "number type matches numbers" do
+  describe "integer type matches integers (6)" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "number"
-      }
-
+      json_schema = %{"type" => "integer"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
 
-    test "a float with zero fractional part is a number (and an integer)", x do
+    test "a float with zero fractional part is an integer", x do
+      data = Decimal.new("1.0", JsonSchemaSuite.decimal_opts())
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "number type matches numbers" do
+    setup do
+      json_schema = %{"type" => "number"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a float with zero fractional part is a number", x do
       data = Decimal.new("1.0", JsonSchemaSuite.decimal_opts())
       expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
@@ -59,11 +59,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "string type matches strings" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "string"
-      }
-
+      json_schema = %{"type" => "string"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -77,11 +73,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "object type matches objects" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "object"
-      }
-
+      json_schema = %{"type" => "object"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -95,11 +87,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "array type matches arrays" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "array"
-      }
-
+      json_schema = %{"type" => "array"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -113,11 +101,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "boolean type matches booleans" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => "boolean"
-      }
-
+      json_schema = %{"type" => "boolean"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -131,7 +115,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "null type matches only the null object" do
     setup do
-      json_schema = %{"$schema" => "https://json-schema.org/draft/2020-12/schema", "type" => "null"}
+      json_schema = %{"type" => "null"}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -145,11 +129,7 @@ defmodule JSV.Generated.Draft202012.DecimalValues.TypeTest do
 
   describe "multiple types can be specified in an array" do
     setup do
-      json_schema = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "type" => ["integer", "string"]
-      }
-
+      json_schema = %{"type" => ["integer", "string"]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

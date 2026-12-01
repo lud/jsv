@@ -6,16 +6,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft2020-12/enum.json
+  Test generated from deps/json_schema_test_suite/validation/tests/enum.json
   """
 
   describe "simple enum validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [1, 2, 3]
-      }
-
+      json_schema = %JSV.Schema{enum: [1, 2, 3]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -35,11 +31,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "heterogeneous enum validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [6, "foo", [], true, %{foo: 12}]
-      }
-
+      json_schema = %JSV.Schema{enum: [6, "foo", [], true, %{foo: 12}]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -77,11 +69,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "heterogeneous enum-with-null validation" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [6, nil]
-      }
-
+      json_schema = %JSV.Schema{enum: [6, nil]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -108,7 +96,6 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
   describe "enums in properties" do
     setup do
       json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         type: "object",
         properties: %{
           bar: %JSV.Schema{enum: ["bar"]},
@@ -160,11 +147,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with escaped characters" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: ["foo\nbar", "foo\rbar"]
-      }
-
+      json_schema = %JSV.Schema{enum: ["foo\nbar", "foo\rbar"]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -190,11 +173,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with false does not match 0" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [false]
-      }
-
+      json_schema = %JSV.Schema{enum: [false]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -220,11 +199,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with [false] does not match [0]" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [[false]]
-      }
-
+      json_schema = %JSV.Schema{enum: [[false]]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -250,11 +225,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with true does not match 1" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [true]
-      }
-
+      json_schema = %JSV.Schema{enum: [true]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -280,11 +251,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with [true] does not match [1]" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [[true]]
-      }
-
+      json_schema = %JSV.Schema{enum: [[true]]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -310,11 +277,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with 0 does not match false" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [0]
-      }
-
+      json_schema = %JSV.Schema{enum: [0]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -340,11 +303,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with [0] does not match [false]" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [[0]]
-      }
-
+      json_schema = %JSV.Schema{enum: [[0]]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -370,11 +329,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with 1 does not match true" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [1]
-      }
-
+      json_schema = %JSV.Schema{enum: [1]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -400,11 +355,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "enum with [1] does not match [true]" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [[1]]
-      }
-
+      json_schema = %JSV.Schema{enum: [[1]]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -430,11 +381,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "nul characters in strings" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        enum: [<<104, 101, 108, 108, 111, 0, 116, 104, 101, 114, 101>>]
-      }
-
+      json_schema = %JSV.Schema{enum: [<<104, 101, 108, 108, 111, 0, 116, 104, 101, 114, 101>>]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -454,7 +401,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
 
   describe "empty enum" do
     setup do
-      json_schema = %JSV.Schema{"$schema": "https://json-schema.org/draft/2020-12/schema", enum: []}
+      json_schema = %JSV.Schema{enum: []}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end
@@ -496,14 +443,29 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
     end
   end
 
+  describe "characters with the same visual representation but different codepoint" do
+    setup do
+      json_schema = %JSV.Schema{enum: ["μ"]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "character uses the same codepoint", x do
+      data = "μ"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "character looks the same but uses a different codepoint", x do
+      data = "µ"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "characters with the same visual representation, but different number of codepoints" do
     setup do
-      json_schema = %JSV.Schema{
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$comment": "U+00E4",
-        enum: ["ä"]
-      }
-
+      json_schema = %JSV.Schema{enum: ["ä"]}
       schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
       {:ok, json_schema: json_schema, schema: schema}
     end

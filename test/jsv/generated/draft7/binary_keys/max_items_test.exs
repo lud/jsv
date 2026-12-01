@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.MaxItemsTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/maxItems.json
+  Test generated from deps/json_schema_test_suite/validation/tests/maxItems.json
   """
 
   describe "maxItems validation" do

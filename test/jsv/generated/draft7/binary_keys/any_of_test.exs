@@ -6,7 +6,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.AnyOfTest do
   use ExUnit.Case, async: true
 
   @moduledoc """
-  Test generated from deps/json_schema_test_suite/tests/draft7/anyOf.json
+  Test generated from deps/json_schema_test_suite/validation/tests/anyOf.json
   """
 
   describe "anyOf" do
