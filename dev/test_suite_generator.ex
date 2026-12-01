@@ -603,7 +603,7 @@ defmodule JSV.TestSuiteGenerator do
     :contains_decimal -> true
   end
 
-  def suite_dir!() do
+  def suite_dir! do
     case File.dir?(@root_suites_dir) do
       true -> @root_suites_dir
       false -> raise ArgumentError, "could not find test suite directory #{@root_suites_dir}"
