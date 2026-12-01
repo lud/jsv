@@ -626,6 +626,16 @@ defmodule JSV.ErrorFormatTest do
     assert "property name 'toolong' did not conform to the propertyNames schema" == property_names_message
   end
 
+  test "pattern errors report the pattern of the schema" do
+    root = JSV.build!(%{"pattern" => "^\\p{Letter}+$"})
+
+    assert {:error, %JSV.ValidationError{errors: [%{kind: :pattern, args: [pattern: "^\\p{Letter}+$"]}]} = err} =
+             JSV.validate("123", root)
+
+    assert %{details: [%{errors: [%{kind: :pattern, message: "value does not conform to pattern /^\\p{Letter}+$/"}]}]} =
+             JSV.normalize_error(err)
+  end
+
   describe "error context" do
     test "required and additionalProperties expose the property names" do
       root =

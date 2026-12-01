@@ -44,15 +44,18 @@ defmodule JSV.Helpers.RegexExt do
   characters, while `.` and property escapes such as `\p{L}` match Unicode code
   points.
 
+  The ASCII-only `\d`, `\w` and `\b` need OTP 28 or later (PCRE2 10.43). On
+  older versions they match Unicode characters too.
+
   ## Examples
 
-      iex> {:ok, re} = JSV.Helpers.RegexExt.compile("^\\d+$")
+      iex> {:ok, re} = JSV.Helpers.RegexExt.compile_ecma_regex("^\\d+$")
       iex> {Regex.match?(re, "42"), Regex.match?(re, "٤٢")}
       {true, false}
 
   """
-  @spec compile(binary) :: {:ok, Regex.t()} | {:error, term}
-  def compile(ecma_regex) when is_binary(ecma_regex) do
+  @spec compile_ecma_regex(binary) :: {:ok, Regex.t()} | {:error, term}
+  def compile_ecma_regex(ecma_regex) when is_binary(ecma_regex) do
     translated = translate_ecma_regex(ecma_regex)
 
     # Without the prefix the error offsets match the given regex.

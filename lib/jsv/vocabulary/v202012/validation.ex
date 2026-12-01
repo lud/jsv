@@ -89,9 +89,9 @@ defmodule JSV.Vocabulary.V202012.Validation do
   end
 
   take_keyword :pattern, pattern, acc, builder, _ do
-    re = unwrap_ok(RegexExt.compile(pattern))
+    re = unwrap_ok(RegexExt.compile_ecma_regex(pattern))
 
-    {[{:pattern, re} | acc], builder}
+    {[{:pattern, {pattern, re}} | acc], builder}
   end
 
   take_keyword :uniqueItems, unique?, acc, builder, _ do
@@ -346,11 +346,11 @@ defmodule JSV.Vocabulary.V202012.Validation do
     end
   end
 
-  def validate_keyword({:pattern, re}, data, vctx) when is_binary(data) do
+  def validate_keyword({:pattern, {pattern, re}}, data, vctx) when is_binary(data) do
     if pattern_match?(re, data, vctx) do
       {:ok, data, vctx}
     else
-      {:error, Validator.with_error(vctx, :pattern, data, pattern: re.source)}
+      {:error, Validator.with_error(vctx, :pattern, data, pattern: pattern)}
     end
   end
 

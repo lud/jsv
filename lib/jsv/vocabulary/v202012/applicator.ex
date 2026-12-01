@@ -48,7 +48,7 @@ defmodule JSV.Vocabulary.V202012.Applicator do
   take_keyword :patternProperties, pattern_properties, acc, builder, _ do
     {built_subs, builder} =
       Enum.map_reduce(pattern_properties, builder, fn {k, pschema}, builder ->
-        re = unwrap_ok(RegexExt.compile(k))
+        re = unwrap_ok(RegexExt.compile_ecma_regex(k))
 
         {subvalidators, builder} =
           Builder.build_sub!(pschema, [patternProperties: k], builder,
