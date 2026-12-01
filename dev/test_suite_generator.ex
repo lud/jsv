@@ -113,6 +113,15 @@ defmodule JSV.TestSuiteGenerator do
 
       "optional/bignum.json" => [],
       "optional/id.json" => [],
+      "optional/ecmascript-regex.json" => [
+        ignore: [
+          # PCRE doesn't count U+FEFF as whitespace and doesn't know \p{digit}.
+          "zero-width whitespace matches",
+          "zero-width whitespace does not match",
+          "pattern with non-ASCII digits",
+          "patternProperties with non-ASCII digits"
+        ]
+      ],
 
       # Formats
 
@@ -194,7 +203,6 @@ defmodule JSV.TestSuiteGenerator do
       # file and we cannot even decode it to generate the other tests.
       "optional/format/idn-email.json" => :unsupported,
       "optional/format/idn-hostname.json" => :unsupported,
-      "optional/ecmascript-regex.json" => :unsupported,
       "optional/float-overflow.json" => :unsupported,
       "optional/non-bmp-regex.json" => :unsupported
     }
