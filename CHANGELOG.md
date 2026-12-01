@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.28.2] - 2026-12-01
+
+**ASCII-only `\d`, `\w` and `\b`.** In `pattern` and `patternProperties`, `\d`, `\w` and `\b` now match ASCII characters only, as ECMA-262 requires. `"^\\d+$"` no longer accepts `"٤٢"`, and `"^\\w+$"` no longer accepts `"café"`. `.`, `\s` and property escapes such as `\p{L}` still match Unicode characters. Use `\p{Nd}` or `\p{L}` to accept non-ASCII digits or letters.
+
+This needs OTP 28 or later (PCRE2 10.43). On older OTP versions, `\d`, `\w` and `\b` keep matching Unicode characters, so the same schema can accept different data depending on the OTP version.
+
+**Patterns in errors.** `pattern` errors now report the pattern as written in the schema. Previously they showed the translated regex, e.g. `^\p{L}+$` for `^\p{Letter}+$`.
+
+**New helper.** `JSV.Helpers.RegexExt.compile_ecma_regex/1` compiles an ECMA-262 regex the way `pattern` does.
+
+
+### 🐛 Bug Fixes
+
+- Match \d, \w and \b in patterns against ASCII only, as in ECMA-262 (#171) – by Lars Hesel Christensen
+
 ## [0.28.1] - 2026-11-23
 
 **Pruning errors.** `JSV.ValidationError.prune_errors/2` drops errors from a validation error before it is copied to another process, stored or normalized. `:min_error_level` drops the errors below a level, and `:max_errors` keeps only the errors of the first invalid locations of the data, in data path order. Each branch of `anyOf`, `oneOf`, `allOf` and `if` keeps up to `:max_errors` locations of its own. `JSV.normalize_error/2` accepts `:max_errors` too, and prunes the error before formatting it.
@@ -9,7 +24,6 @@ All notable changes to this project will be documented in this file.
 **Custom vocabularies.** With `:min_error_level`, an error is now kept only when both its `level` arg and the `:level` returned by `format_error/3` reach the given value. The returned level no longer overrides a lower `level` arg.
 
 If you are upgrading from 0.27 or earlier, make sure to read the 0.28.0 release notes, that release changed the error args and deprecated some `JSV.Validator` functions.
-
 
 ### 🚀 Features
 
