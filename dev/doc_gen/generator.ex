@@ -79,6 +79,7 @@ if Code.ensure_loaded?(Readmix.Generator) do
       "regex" => %{
         input: "[a-zA-Z0-9]",
         native: Regex,
+        custom_output: "~r/[a-zA-Z0-9]/u",
         notes: [
           "Compiled with `JSV.Helpers.RegexExt.compile_ecma_regex/1`, the same ECMA-262 translation used by `pattern` and `patternProperties` (for example `\\p{Letter}`).",
           "The cast `Regex` uses the `u` option. On OTP 28+ its source is also prefixed with `(?aD)(?aW)` so `\\d`, `\\w` and `\\b` stay ASCII-only."
