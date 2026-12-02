@@ -1001,7 +1001,7 @@ defmodule JSV.FormatValidationTest do
     test "regex" do
       run_cases(
         "regex",
-        # Valid Elixir regex strings
+        # Valid ECMA-262 / Elixir regex strings
         [
           # Matches one or more digits
           ~S/\d+/,
@@ -1022,7 +1022,11 @@ defmodule JSV.FormatValidationTest do
           # Matches a string that does not contain "foo" or "bar"
           ~S/\A(?!.*\b(?:foo|bar)\b).*\Z/,
           # Matches non-greedy anything enclosed in brackets
-          ~S/\[.*?\]/
+          ~S/\[.*?\]/,
+          # ECMA-262 long Unicode property names (same translation as pattern)
+          ~S/^\p{Letter}+$/,
+          ~S/\p{General_Category=Number}/,
+          ~S/\p{gc=Uppercase_Letter}/
         ],
 
         # Invalid Elixir regex strings
@@ -1063,6 +1067,16 @@ defmodule JSV.FormatValidationTest do
           ~S/(**)/
         ]
       )
+    end
+
+    test "regex format accepts the same ECMA property escapes as pattern" do
+      pattern = ~S/^\p{Letter}+$/
+
+      # pattern builds (and thus validates the regex at build time)
+      assert %JSV.Root{} = JSV.build!(%{"pattern" => pattern})
+
+      format_root = JSV.build!(%{"format" => "regex"}, formats: true)
+      assert {:ok, %Regex{}} = JSV.validate(pattern, format_root, cast_formats: true)
     end
   end
 end

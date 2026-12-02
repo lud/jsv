@@ -80,7 +80,8 @@ if Code.ensure_loaded?(Readmix.Generator) do
         input: "[a-zA-Z0-9]",
         native: Regex,
         notes: [
-          "The `Regex` module does not follow the `ECMA-262` specification."
+          "Compiled with `JSV.Helpers.RegexExt.compile_ecma_regex/1`, the same ECMA-262 translation used by `pattern` and `patternProperties` (for example `\\p{Letter}`).",
+          "The cast `Regex` uses the `u` option. On OTP 28+ its source is also prefixed with `(?aD)(?aW)` so `\\d`, `\\w` and `\\b` stay ASCII-only."
         ]
       },
       "time" => %{
