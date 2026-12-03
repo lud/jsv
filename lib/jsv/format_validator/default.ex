@@ -1,6 +1,7 @@
 defmodule JSV.FormatValidator.Default do
   import JSV.FormatValidator.Default.Optional
   alias JSV.FormatValidator.Default.Optional
+  alias JSV.Helpers.RegexExt
 
   # When changing implementation of formats, please make sure to keep the list
   # of special cases up-to-date in dev/doc_gen/generator.ex
@@ -127,7 +128,7 @@ defmodule JSV.FormatValidator.Default do
   end
 
   def validate_cast("regex", data) do
-    Regex.compile(data)
+    RegexExt.compile_ecma_regex(data)
   end
 
   def validate_cast("unknown", data) do
