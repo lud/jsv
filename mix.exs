@@ -2,7 +2,7 @@ defmodule JSV.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/lud/jsv"
-  @version "0.28.2"
+  @version "0.28.3"
   @jsts_ref "e2a68a15cd490750fd6b95e604e4054d7d978d1f"
 
   def project do

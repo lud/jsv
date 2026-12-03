@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.28.3] - 2026-12-03
+
+**`regex` format.** The `regex` format now compiles values like `pattern` does, so it accepts ECMA-262 escapes such as `\p{Letter}`. With `cast_formats: true`, the returned `Regex` is compiled with the `u` option, and on OTP 28 or later its source starts with `(?aD)(?aW)`. For example, `"[a-z]+"` was cast to `~r/[a-z]+/` and is now cast to `~r/(?aD)(?aW)[a-z]+/u`. Matching with the cast regex follows ECMA-262: `.` matches a Unicode character instead of a byte, and on OTP 28 or later `\d`, `\w` and `\b` match ASCII characters only. Code that reads `Regex.source/1` or relies on Unicode `\d` and `\w` in the cast regex may need an update.
+
+
+### 🐛 Bug Fixes
+
+- Compile regex format with ECMA-262 translation (#174) – by Beehtrix
+
+### 🧪 Testing
+
+- Use JSON Schema Test Suite new test format
+
 ## [0.28.2] - 2026-12-01
 
 **ASCII-only `\d`, `\w` and `\b`.** In `pattern` and `patternProperties`, `\d`, `\w` and `\b` now match ASCII characters only, as ECMA-262 requires. `"^\\d+$"` no longer accepts `"٤٢"`, and `"^\\w+$"` no longer accepts `"café"`. `.`, `\s` and property escapes such as `\p{L}` still match Unicode characters. Use `\p{Nd}` or `\p{L}` to accept non-ASCII digits or letters.
@@ -11,7 +24,6 @@ This needs OTP 28 or later (PCRE2 10.43). On older OTP versions, `\d`, `\w` and 
 **Patterns in errors.** `pattern` errors now report the pattern as written in the schema. Previously they showed the translated regex, e.g. `^\p{L}+$` for `^\p{Letter}+$`.
 
 **New helper.** `JSV.Helpers.RegexExt.compile_ecma_regex/1` compiles an ECMA-262 regex the way `pattern` does.
-
 
 ### 🐛 Bug Fixes
 
