@@ -10,6 +10,107 @@ defmodule JSV.SchemaTest do
     defstruct [:properties, :foo, :required]
   end
 
+  defmodule TestSchemaModule do
+    @spec json_schema :: map
+    def json_schema do
+      %{type: :string}
+    end
+  end
+
+  defmodule :jsv_test_erlang_style_schema_module do
+    @spec json_schema :: map
+    def json_schema do
+      %{type: :string}
+    end
+  end
+
+  describe "schema_module?/1" do
+    test "returns true for a module that exports json_schema/0" do
+      assert Schema.schema_module?(TestSchemaModule)
+    end
+
+    test "returns true for a loaded module without the Elixir prefix that exports json_schema/0" do
+      assert Schema.schema_module?(:jsv_test_erlang_style_schema_module)
+    end
+
+    @tag :tmp_dir
+    test "a module without the Elixir prefix is only recognized once loaded", %{tmp_dir: tmp_dir} do
+      module = :jsv_test_unloaded_schema_module
+
+      [{^module, binary}] =
+        Code.compile_string("""
+        defmodule :jsv_test_unloaded_schema_module do
+          def json_schema, do: %{type: :string}
+        end
+        """)
+
+      File.write!(Path.join(tmp_dir, "#{module}.beam"), binary)
+      :code.purge(module)
+      :code.delete(module)
+      Code.prepend_path(tmp_dir)
+
+      on_exit(fn ->
+        Code.delete_path(tmp_dir)
+        :code.purge(module)
+        :code.delete(module)
+      end)
+
+      refute Schema.schema_module?(module)
+      assert %{"enum" => ["jsv_test_unloaded_schema_module"]} = Schema.normalize(%{enum: [module]})
+
+      Code.ensure_loaded!(module)
+      assert Schema.schema_module?(module)
+    end
+
+    test "returns false for a module that does not export json_schema/0" do
+      refute Schema.schema_module?(TestCustomStruct)
+      refute Schema.schema_module?(:lists)
+    end
+
+    test "returns false for an atom that is not a module" do
+      refute Schema.schema_module?(:some_enum_value)
+      refute Schema.schema_module?(Some.Unknown.Module)
+    end
+
+    @tag :tmp_dir
+    test "a plain atom does not wait for the other files of a compilation", %{tmp_dir: tmp_dir} do
+      # Code.ensure_compiled/1 on an atom that is not a module blocks until
+      # every other file is compiled or waiting. The schema below must not
+      # wait for the slow file.
+
+      schema_file = Path.join(tmp_dir, "schema.ex")
+      slow_file = Path.join(tmp_dir, "slow.ex")
+
+      File.write!(schema_file, """
+      defmodule JSV.SchemaTest.CompiledWithPlainAtom do
+        JSV.Schema.normalize(%{enum: [:jsv_test_plain_enum_value]})
+      end
+      """)
+
+      File.write!(slow_file, """
+      defmodule JSV.SchemaTest.CompiledSlowly do
+        Process.sleep(500)
+      end
+      """)
+
+      test_pid = self()
+
+      assert {:ok, modules, _} =
+               Kernel.ParallelCompiler.compile([slow_file, schema_file],
+                 return_diagnostics: true,
+                 each_file: &send(test_pid, {:compiled, &1})
+               )
+
+      Enum.each(modules, fn module ->
+        :code.purge(module)
+        :code.delete(module)
+      end)
+
+      assert_receive {:compiled, first_file}
+      assert first_file == schema_file
+    end
+  end
+
   describe "merge/2" do
     test "merge accepts nil as base and returns a Schema struct" do
       result = Schema.merge(nil, %{type: :string})
