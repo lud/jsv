@@ -83,7 +83,9 @@ commit_parsers = [
 
   { message = "^feat", group = "<!-- 0 -->🚀 Features" },
   { message = "^fix", group = "<!-- 1 -->🐛 Bug Fixes" },
+  { message = "^docs?\\(specs?\\)", skip = true },
   { message = "^doc", group = "<!-- 3 -->📚 Documentation" },
+  { message = "^docs", group = "<!-- 3 -->📚 Documentation" },
   { message = "^perf", group = "<!-- 4 -->⚡ Performance" },
   { message = "^refactor", group = "<!-- 2 -->🚜 Refactor" },
   { message = "^style", group = "<!-- 5 -->🎨 Styling" },
