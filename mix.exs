@@ -21,6 +21,7 @@ defmodule JSV.MixProject do
       package: package(),
       modkit: modkit(),
       dialyzer: dialyzer(),
+      test_coverage: [tool: ExCoveralls],
       versioning: versioning()
     ]
   end
@@ -65,6 +66,7 @@ defmodule JSV.MixProject do
       {:briefly, "~> 0.5.1", only: :test},
       {:patch, "~> 0.16.0", only: :test},
       {:mox, "~> 1.2", only: :test},
+      {:excoveralls, "~> 0.18", only: :test},
 
       # JSON Schema Test Suite
       json_schema_test_suite(),
@@ -179,7 +181,8 @@ defmodule JSV.MixProject do
   def cli do
     [
       preferred_envs: [
-        dialyzer: :test
+        dialyzer: :test,
+        "coveralls.lcov": :test
       ]
     ]
   end
