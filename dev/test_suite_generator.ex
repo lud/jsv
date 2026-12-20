@@ -288,7 +288,7 @@ defmodule JSV.TestSuiteGenerator do
     do_run(suite, :decimal_test_data)
 
     Mix.start()
-    Mix.Task.run("format", ["--migrate"])
+    Mix.Task.run("format", ["--migrate", "test/jsv/generated/**/*.{ex,exs}"])
   end
 
   # Format can be :binary or :atom, it changes the way the schemas will be
