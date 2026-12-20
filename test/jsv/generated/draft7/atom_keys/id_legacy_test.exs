@@ -591,4 +591,196 @@ defmodule JSV.Generated.Draft7.AtomKeys.IdLegacyTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end
+
+  describe "$ref with a parent directory segment" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a/b/c.json",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/a/d.json", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "../d.json"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref with two parent directory segments" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a/b/c.json",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/d.json", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "../../d.json"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref ending in a parent directory segment" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a/b/c.json",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/a/b/", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "x/.."}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref ending in a current directory segment" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a.json",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/x/", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "x/."}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref with only a query" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a.json?x",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/a.json?y", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "?y"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref with a network-path reference" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com/a.json",
+        definitions: %{
+          target: %JSV.Schema{
+            "$id": "http://other.example.com/b.json",
+            type: "string"
+          }
+        },
+        allOf: [%JSV.Schema{"$ref": "//other.example.com/b.json"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$ref against a base URI with an authority and an empty path" do
+    setup do
+      json_schema = %{
+        "$id": "http://example.com",
+        definitions: %{
+          target: %JSV.Schema{"$id": "http://example.com/foo.json", type: "string"}
+        },
+        allOf: [%JSV.Schema{"$ref": "foo.json"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a string is valid", x do
+      data = "foo"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a non-string is invalid", x do
+      data = 1
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
 end

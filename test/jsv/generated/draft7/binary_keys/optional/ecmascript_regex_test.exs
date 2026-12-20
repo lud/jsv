@@ -17,7 +17,7 @@ defmodule JSV.Generated.Draft7.BinaryKeys.Optional.EcmascriptRegexTest do
     end
 
     test "matches in Python, but not in ECMA 262", x do
-      data = "abc\\n"
+      data = "abc\n"
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -25,6 +25,44 @@ defmodule JSV.Generated.Draft7.BinaryKeys.Optional.EcmascriptRegexTest do
     test "matches", x do
       data = "abc"
       expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "ECMA 262 regex . does not match line terminators" do
+    setup do
+      json_schema = %{"type" => "string", "pattern" => "^.$"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "any other character matches", x do
+      data = "a"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "line feed does not match", x do
+      data = "\n"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "carriage return does not match", x do
+      data = "\r"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "line separator does not match", x do
+      data = "\u2028"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "paragraph separator does not match", x do
+      data = "\u2029"
+      expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end
@@ -218,6 +256,12 @@ defmodule JSV.Generated.Draft7.BinaryKeys.Optional.EcmascriptRegexTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
+    test "zero-width whitespace matches", x do
+      data = "\uFEFF"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
     test "line feed matches (line terminator)", x do
       data = "\n"
       expected_valid = true
@@ -282,6 +326,12 @@ defmodule JSV.Generated.Draft7.BinaryKeys.Optional.EcmascriptRegexTest do
 
     test "latin-1 non-breaking-space does not match", x do
       data = "\u00A0"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "zero-width whitespace does not match", x do
+      data = "\uFEFF"
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

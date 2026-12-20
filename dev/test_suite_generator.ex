@@ -139,15 +139,7 @@ defmodule JSV.TestSuiteGenerator do
       ],
       "optional/dependencies-compatibility.json" => [],
       "optional/dynamicRef.json" => [],
-      "optional/ecmascript-regex.json" => [
-        ignore: [
-          # PCRE doesn't count U+FEFF as whitespace and doesn't know \p{digit}.
-          "zero-width whitespace matches",
-          "zero-width whitespace does not match",
-          "pattern with non-ASCII digits",
-          "patternProperties with non-ASCII digits"
-        ]
-      ],
+      "optional/ecmascript-regex.json" => [],
       "optional/format-assertion.json" => [],
       "optional/non-schemas.json" => [
         ignore: [

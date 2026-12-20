@@ -17,7 +17,7 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
     end
 
     test "matches in Python, but not in ECMA 262", x do
-      data = "abc\\n"
+      data = "abc\n"
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -25,6 +25,44 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
     test "matches", x do
       data = "abc"
       expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "ECMA 262 regex . does not match line terminators" do
+    setup do
+      json_schema = %JSV.Schema{type: "string", pattern: "^.$"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "any other character matches", x do
+      data = "a"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "line feed does not match", x do
+      data = "\n"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "carriage return does not match", x do
+      data = "\r"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "line separator does not match", x do
+      data = "\u2028"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "paragraph separator does not match", x do
+      data = "\u2029"
+      expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end
@@ -218,6 +256,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
+    test "zero-width whitespace matches", x do
+      data = "\uFEFF"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
     test "line feed matches (line terminator)", x do
       data = "\n"
       expected_valid = true
@@ -282,6 +326,12 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
 
     test "latin-1 non-breaking-space does not match", x do
       data = "\u00A0"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "zero-width whitespace does not match", x do
+      data = "\uFEFF"
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
@@ -455,6 +505,32 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
     end
   end
 
+  describe "pattern with non-ASCII digits" do
+    setup do
+      json_schema = %JSV.Schema{pattern: "^\\p{digit}+$"}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "ascii digits", x do
+      data = "42"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "ascii non-digits", x do
+      data = "-%#"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-ascii digits (BENGALI DIGIT FOUR, BENGALI DIGIT TWO)", x do
+      data = "৪২"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "patterns always use unicode semantics with patternProperties" do
     setup do
       json_schema = %JSV.Schema{
@@ -587,6 +663,37 @@ defmodule JSV.Generated.Draft202012.AtomKeys.Optional.EcmascriptRegexTest do
     test "non-ascii digits (BENGALI DIGIT FOUR, BENGALI DIGIT TWO)", x do
       data = %{"৪২" => "khajit has wares if you have coin"}
       expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "patternProperties with non-ASCII digits" do
+    setup do
+      json_schema = %JSV.Schema{
+        type: "object",
+        patternProperties: %{"^\\p{digit}+$": %JSV.Schema{}},
+        additionalProperties: false
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "ascii digits", x do
+      data = %{"42" => "life, the universe, and everything"}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "ascii non-digits", x do
+      data = %{"-%#" => "spending the year dead for tax reasons"}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "non-ascii digits (BENGALI DIGIT FOUR, BENGALI DIGIT TWO)", x do
+      data = %{"৪২" => "khajit has wares if you have coin"}
+      expected_valid = true
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end

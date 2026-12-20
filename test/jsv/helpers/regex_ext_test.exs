@@ -60,6 +60,15 @@ defmodule JSV.Helpers.RegexExtTest do
     |> Regex.compile!()
   end
 
+  defp ecma!(pattern) do
+    assert {:ok, re} = RegexExt.compile_ecma_regex(pattern)
+    re
+  end
+
+  defp assert_refused(pattern) do
+    assert match?({:error, _}, RegexExt.compile_ecma_regex(pattern)), "expected #{inspect(pattern)} to be refused"
+  end
+
   describe "translate_ecma_regex/1 General_Category long names" do
     test "translates the regression case from the test suite" do
       assert RegexExt.translate_ecma_regex("^\\p{Letter}+$") == "^\\p{L}+$"
@@ -242,6 +251,475 @@ defmodule JSV.Helpers.RegexExtTest do
     test "leaves a \\p / \\P not followed by a brace untouched" do
       assert RegexExt.translate_ecma_regex("a\\pb") == "a\\pb"
       assert RegexExt.translate_ecma_regex("a\\Pb") == "a\\Pb"
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject" do
+    test "an unescaped dot matches the other characters PCRE2 may treat as newlines" do
+      re = ecma!("^.$")
+      assert Regex.match?(re, "\v")
+      assert Regex.match?(re, "\f")
+      assert Regex.match?(re, "\u0085")
+    end
+
+    test "a quantified unescaped dot stays one atom" do
+      re = ecma!("^a.+b$")
+      assert Regex.match?(re, "axyb")
+      refute Regex.match?(re, "ax\ryb")
+      refute Regex.match?(re, "ax\u2028yb")
+    end
+
+    test "an unescaped dot matches a code point outside the BMP" do
+      re = ecma!("^.$")
+      assert Regex.match?(re, "😀")
+    end
+
+    test "an escaped dot is a literal dot" do
+      re = ecma!(~S"^a\.b$")
+      assert Regex.match?(re, "a.b")
+      refute Regex.match?(re, "axb")
+    end
+
+    test "a dot after an escaped backslash is a wildcard" do
+      re = ecma!(~S"^\\.$")
+      assert Regex.match?(re, "\\x")
+      refute Regex.match?(re, "\\\r")
+    end
+
+    test "a dot inside a character class is literal" do
+      re = ecma!("^[.]$")
+      assert Regex.match?(re, ".")
+      refute Regex.match?(re, "x")
+    end
+
+    test "a dot in a character class after an escaped ] is literal" do
+      re = ecma!(~S"^[\].]$")
+      assert Regex.match?(re, ".")
+      assert Regex.match?(re, "]")
+      refute Regex.match?(re, "x")
+    end
+
+    test "a dot after a character class ending with an escaped backslash is a wildcard" do
+      re = ecma!(~S"^[\\].$")
+      assert Regex.match?(re, "\\x")
+      refute Regex.match?(re, "\\\r")
+    end
+
+    test "a dot in a character class after a property escape stays literal" do
+      re = ecma!(~S"^[\p{Letter}.]+$")
+      assert Regex.match?(re, "a.b")
+      refute Regex.match?(re, "a\rb")
+    end
+
+    test "a dot next to a property escape: both are translated" do
+      re = ecma!(~S"^\p{Letter}.$")
+      assert Regex.match?(re, "ax")
+      refute Regex.match?(re, "a\r")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: \\u escapes" do
+    test "\\uXXXX outside a class" do
+      re = ecma!(~S"^\u0041$")
+      assert Regex.match?(re, "A")
+      refute Regex.match?(re, "B")
+    end
+
+    test "\\uXXXX as range ends in a class" do
+      re = ecma!(~S"^[\u4e00-\u9fa5]+$")
+      assert Regex.match?(re, "中文")
+      refute Regex.match?(re, "a")
+    end
+
+    test "\\u{...} outside a class" do
+      re = ecma!(~S"^\u{1F600}$")
+      assert Regex.match?(re, "😀")
+      refute Regex.match?(re, "😁")
+    end
+
+    test "\\u{...} as range ends in a class" do
+      re = ecma!(~S"^[\u{1F600}-\u{1F64F}]$")
+      assert Regex.match?(re, "😃")
+      refute Regex.match?(re, "a")
+    end
+
+    test "a surrogate pair outside a class" do
+      re = ecma!(~S"^\uD83D\uDE00$")
+      assert Regex.match?(re, "😀")
+    end
+
+    test "a surrogate pair as range ends" do
+      re = ecma!(~S"^[\uD83D\uDE00-\uD83D\uDE4F]$")
+      assert Regex.match?(re, "😃")
+      refute Regex.match?(re, "a")
+    end
+
+    test "a surrogate pair in a class" do
+      re = ecma!(~S"^[\uD83D\uDE00a]$")
+      assert Regex.match?(re, "😀")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "😁")
+    end
+
+    test "an escape of a syntax character is that literal character" do
+      re = ecma!(~S"^\u002E$")
+      assert Regex.match?(re, ".")
+      refute Regex.match?(re, "a")
+
+      re = ecma!(~S"^[a\u002Dz]$")
+      assert Regex.match?(re, "-")
+      refute Regex.match?(re, "b")
+
+      re = ecma!(~S"^[\u005D]$")
+      assert Regex.match?(re, "]")
+
+      re = ecma!(~S"^\u0028\u002A$")
+      assert Regex.match?(re, "(*")
+    end
+
+    test "a lone surrogate is refused" do
+      assert_refused(~S"^\uD800$")
+    end
+
+    test "malformed escapes are refused, not raised" do
+      for pattern <- [
+            ~S"^\u12$",
+            ~S"^\u$",
+            ~S"^\u{}$",
+            ~S"^\u{110000}$",
+            ~S"^[\uD800]$",
+            ~S"^\uD83DA$",
+            ~S"^(?<n>a)\k<n$",
+            ~S"^\uZZZZ$",
+            ~S"^\u00G1$",
+            ~S"^\uDC00$",
+            ~S"^\uD83D\u0041$"
+          ] do
+        assert_refused(pattern)
+      end
+    end
+
+    test "a pattern that is not valid UTF-8 is refused, not raised" do
+      assert_refused(<<?^, 0xFF, ?$>>)
+    end
+
+    test "an escaped backslash before u" do
+      re = ecma!(~S"^\\u0041$")
+      assert Regex.match?(re, ~S"\u0041")
+      refute Regex.match?(re, "A")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: \\s and \\S" do
+    # ECMA-262 WhiteSpace and LineTerminator code points.
+    @ecma_spaces Enum.concat([
+                   0x09..0x0D,
+                   [0x20, 0xA0, 0x1680],
+                   0x2000..0x200A,
+                   [0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF]
+                 ])
+
+    @space_edges Enum.concat([
+                   [0x85, 0x180E, 0x0000],
+                   0x08..0x0E,
+                   0x1F..0x21,
+                   0x9F..0xA1,
+                   0x167F..0x1681,
+                   0x1FFF..0x200B,
+                   0x2027..0x202A,
+                   0x202E..0x2030,
+                   0x205E..0x2060,
+                   0x2FFF..0x3001,
+                   0xFEFE..0xFF00,
+                   [0x10FFFF]
+                 ])
+
+    test "\\s in a class with another member" do
+      re = ecma!(~S"^[\sa]$")
+      assert Regex.match?(re, "\uFEFF")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "\u0085")
+    end
+
+    test "on U+0085, U+180E and the edges of the ECMA set" do
+      space = ecma!(~S"^\s$")
+      non_space = ecma!(~S"^\S$")
+      class_space = ecma!(~S"^[\s]$")
+      negated_non_space = ecma!(~S"^[^\S]$")
+      class_non_space = ecma!(~S"^[\S]$")
+      negated_space = ecma!(~S"^[^\s]$")
+      any = ecma!(~S"^[\s\S]$")
+
+      for cp <- @space_edges do
+        subject = <<cp::utf8>>
+        expected = cp in @ecma_spaces
+        negated = not expected
+        label = "U+" <> Integer.to_string(cp, 16)
+
+        assert expected == Regex.match?(space, subject), "\\s on #{label}"
+        assert expected == Regex.match?(class_space, subject), "[\\s] on #{label}"
+        assert expected == Regex.match?(negated_non_space, subject), "[^\\S] on #{label}"
+        assert negated == Regex.match?(non_space, subject), "\\S on #{label}"
+        assert negated == Regex.match?(class_non_space, subject), "[\\S] on #{label}"
+        assert negated == Regex.match?(negated_space, subject), "[^\\s] on #{label}"
+        assert Regex.match?(any, subject), "[\\s\\S] on #{label}"
+      end
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: \\v" do
+    test "outside a class" do
+      re = ecma!(~S"^\v$")
+      assert Regex.match?(re, "\u000B")
+      refute Regex.match?(re, "\n")
+    end
+
+    test "in a class" do
+      re = ecma!(~S"^[\v]$")
+      assert Regex.match?(re, "\u000B")
+      refute Regex.match?(re, "\r")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: [] and [^]" do
+    test "[] never matches" do
+      refute Regex.match?(ecma!(~S"^[]$"), "a")
+      assert Regex.match?(ecma!(~S"^a[]*b$"), "ab")
+    end
+
+    test "[^] matches any code point" do
+      re = ecma!(~S"^[^]$")
+      assert Regex.match?(re, "\n")
+      assert Regex.match?(re, "😀")
+      assert Regex.match?(ecma!(~S"^[^]*$"), "a\r\nb")
+    end
+
+    test "a . after [^] is outside the class" do
+      re = ecma!(~S"^[^].$")
+      assert Regex.match?(re, "ab")
+      refute Regex.match?(re, "a")
+    end
+
+    test "a . after [] is outside the class" do
+      re = ecma!(~S"^(?:[].|a)$")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "]")
+      refute Regex.match?(re, "]x")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: [ and ]" do
+    test "a class starting with :" do
+      re = ecma!(~S"^[:alpha:]$")
+      assert Regex.match?(re, ":")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "b")
+    end
+
+    test "a class starting with . or =" do
+      assert Regex.match?(ecma!(~S"^[.a.]$"), ".")
+      assert Regex.match?(ecma!(~S"^[=a=]$"), "=")
+    end
+
+    test "a [ member" do
+      assert Regex.match?(ecma!(~S"^[a[]$"), "[")
+
+      re = ecma!(~S"^[[:alpha:]$")
+      assert Regex.match?(re, "[")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "b")
+    end
+
+    test "a lone ] is refused" do
+      for pattern <- [~S"^[[:alpha:]]$", ~S"^[^]]$", ~S"^[]a]$", ~S"^a]$"] do
+        assert_refused(pattern)
+      end
+    end
+
+    test "an escaped ] outside a class" do
+      assert Regex.match?(ecma!(~S"^a\]$"), "a]")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: backreferences" do
+    test "to a group not reached yet" do
+      assert Regex.match?(ecma!(~S"^\1(a)$"), "a")
+    end
+
+    test "to a group in another alternative" do
+      re = ecma!(~S"^(?:(a)|b)\1$")
+      assert Regex.match?(re, "b")
+      assert Regex.match?(re, "aa")
+      refute Regex.match?(re, "ab")
+    end
+
+    test "\\0 is not a backreference" do
+      assert Regex.match?(ecma!(~S"^\0$"), "\u0000")
+    end
+
+    test "a two-digit backreference" do
+      re = ecma!(~S"^(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\10$")
+      assert Regex.match?(re, "abcdefghijj")
+      refute Regex.match?(re, "abcdefghija0")
+    end
+
+    test "named, to a group not captured" do
+      re = ecma!(~S"^(?:(?<n>a)|b)\k<n>$")
+      assert Regex.match?(re, "b")
+      assert Regex.match?(re, "aa")
+      refute Regex.match?(re, "ab")
+    end
+
+    test "named, with a non-ASCII group name" do
+      re = ecma!(~S"^(?<é>a)\k<é>$")
+      assert Regex.match?(re, "aa")
+      refute Regex.match?(re, "ab")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: property aliases" do
+    test "\\p{digit}" do
+      re = ecma!(~S"^\p{digit}$")
+      assert Regex.match?(re, "৪")
+      assert Regex.match?(re, "1")
+      refute Regex.match?(re, "a")
+    end
+
+    test "\\p{punct}" do
+      re = ecma!(~S"^\p{punct}$")
+      assert Regex.match?(re, "!")
+      refute Regex.match?(re, "$")
+    end
+
+    test "\\p{cntrl}" do
+      re = ecma!(~S"^\p{cntrl}$")
+      assert Regex.match?(re, "\u0007")
+      refute Regex.match?(re, "a")
+    end
+
+    test "\\p{Combining_Mark}" do
+      re = ecma!(~S"^\p{Combining_Mark}$")
+      assert Regex.match?(re, "\u0301")
+      refute Regex.match?(re, "a")
+    end
+
+    test "an alias in the gc= form, negated" do
+      re = ecma!(~S"^\P{gc=digit}$")
+      assert Regex.match?(re, "a")
+      refute Regex.match?(re, "1")
+    end
+
+    test "\\p{Assigned} and \\P{Assigned}" do
+      assigned = ecma!(~S"^\p{Assigned}$")
+      assert Regex.match?(assigned, "a")
+      refute Regex.match?(assigned, "\u0378")
+
+      unassigned = ecma!(~S"^\P{Assigned}$")
+      assert Regex.match?(unassigned, "\u0378")
+      refute Regex.match?(unassigned, "a")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: security" do
+    test "a leading verb is refused" do
+      assert_refused(~S"(*UCP)^\d$")
+    end
+
+    test "a verb inside the pattern is refused" do
+      assert_refused(~S"^a(*SKIP)b$")
+    end
+
+    test "(* that is not a verb" do
+      assert Regex.match?(ecma!(~S"^\(*$"), "((")
+      assert Regex.match?(ecma!(~S"^[(*]+$"), "(*")
+    end
+
+    test "an unscoped option setting or unsetting a is refused" do
+      assert_refused(~S"(?-aD)^\d$")
+      assert_refused(~S"(?a)a")
+    end
+
+    test "an option reset with ^ is refused" do
+      assert_refused(~S"(?^)a")
+      assert_refused(~S"(?^i:a)")
+    end
+
+    test "a scoped option group touching a is refused" do
+      assert_refused(~S"^(?-a:\d)$")
+    end
+
+    test "an option group mixing other options with a is refused" do
+      assert_refused(~S"(?i-aD)^\d$")
+      assert_refused(~S"^(?i-a:\d)$")
+    end
+
+    test "extended mode and inline comments are refused" do
+      assert_refused(~S"(?x)a")
+      assert_refused(~S"(?#c)a")
+    end
+
+    test "callouts are refused" do
+      assert_refused(~S"(?C1)a")
+      assert_refused(~S'^(?C"[")a(*ACCEPT)b$')
+      assert_refused(~S"^(?C{[})(?-aD)\d$")
+    end
+
+    test "a control escape of [ hides nothing from the checks" do
+      assert_refused(~S"^\c[(*ACCEPT)$")
+    end
+
+    test "quoted text is literal and hides nothing from the checks" do
+      assert Regex.match?(ecma!(~S"^\Q(*]\E$"), "(*]")
+      assert_refused(~S"^\Q[\E(*UCP)\d$")
+    end
+
+    test "quoted text without \\E is literal up to the end of the pattern" do
+      re = ecma!(~S"^\Qa.b$")
+      assert Regex.match?(re, "a.b$")
+      refute Regex.match?(re, "axb")
+    end
+
+    test "a named backreference whose name holds ) is refused" do
+      assert_refused(~S"^(?<a>x)\k<a)|(?<b>y>$")
+    end
+
+    test "other inline options stay accepted" do
+      assert Regex.match?(ecma!(~S"^(?i)abc$"), "ABC")
+    end
+
+    test "lookaheads holding a stay accepted" do
+      re = ecma!(~S"^(?!admin$)[a-z]+$")
+      assert Regex.match?(re, "bob")
+      refute Regex.match?(re, "admin")
+    end
+  end
+
+  describe "compile_ecma_regex/1, then matching a subject: security, capturing groups" do
+    test "255 capturing groups compile" do
+      ecma!(String.duplicate("(a)", 255))
+    end
+
+    test "256 capturing groups are refused" do
+      assert_refused(String.duplicate("(a)", 256))
+    end
+
+    test "255 groups plus one named group are refused, for each named syntax" do
+      for named <- ["(?<n>a)", "(?P<n>a)", "(?'n'a)"] do
+        assert_refused(String.duplicate("(a)", 255) <> named)
+      end
+    end
+
+    test "300 non-capturing groups or lookbehinds compile" do
+      for group <- ["(?:a)", "(?<=a)", "(?<!a)"] do
+        ecma!(String.duplicate(group, 300))
+      end
+    end
+  end
+
+  describe "translate_ecma_regex/1 with a refused pattern" do
+    test "raises an ArgumentError" do
+      assert_raise ArgumentError, fn -> RegexExt.translate_ecma_regex("a]") end
+      assert_raise ArgumentError, fn -> RegexExt.translate_ecma_regex("(*UCP)a") end
     end
   end
 end

@@ -107,6 +107,26 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.MultipleOfTest do
     end
   end
 
+  describe "multipleOf instance very close to a multiple" do
+    setup do
+      json_schema = %{"multipleOf" => 0.25}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "8.75 is multiple of 0.25", x do
+      data = 8.75
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "8.75000000000001 is not multiple of 0.25", x do
+      data = 8.75000000000001
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "multipleOf when float division = inf" do
     setup do
       json_schema = %{"type" => "integer", "multipleOf" => 0.123456789}
@@ -131,6 +151,20 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.MultipleOfTest do
     test "any integer is a multiple of 1e-8", x do
       data = 12_391_239_123
       expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "multipleOf instance much smaller than the divisor" do
+    setup do
+      json_schema = %{"multipleOf" => 1}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "1e-20 is not a multiple of 1", x do
+      data = 1.0e-20
+      expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end

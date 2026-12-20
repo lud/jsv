@@ -347,6 +347,12 @@ defmodule JSV.Generated.Draft7.BinaryKeys.FormatDateTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
+    test "invalid: a trailing newline is not permitted", x do
+      data = "2024-01-15\n"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
     test "invalid: month 00 is not valid per date-month range 01-12", x do
       data = "2024-00-15"
       expected_valid = false

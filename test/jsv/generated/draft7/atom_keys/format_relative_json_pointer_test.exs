@@ -227,6 +227,30 @@ defmodule JSV.Generated.Draft7.AtomKeys.FormatRelativeJsonPointerTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
+    test "Unicode characters in the json-pointer part", x do
+      data = "0/foo/bar/😎"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "control characters in the json-pointer part", x do
+      data = <<48, 47, 102, 111, 111, 0, 98, 97, 114, 10, 9, 98, 97, 122>>
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "percent sign in the json-pointer part", x do
+      data = "0/c%d"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "space as a reference token in the json-pointer part", x do
+      data = "0/ "
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
     test "trailing newline after the non-negative integer", x do
       data = "1\n"
       expected_valid = false

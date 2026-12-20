@@ -3,7 +3,7 @@ defmodule JSV.MixProject do
 
   @source_url "https://github.com/lud/jsv"
   @version "0.28.3"
-  @jsts_ref "e2a68a15cd490750fd6b95e604e4054d7d978d1f"
+  @jsts_ref "b529d5fbf5e200f4723c3a7f895ca1e8aeb07572"
 
   def project do
     [

@@ -482,4 +482,24 @@ defmodule JSV.Generated.Draft202012.AtomKeys.EnumTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end
+
+  describe "enum alongside type" do
+    setup do
+      json_schema = %JSV.Schema{type: "integer", enum: [1, 2]}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a listed integer is valid", x do
+      data = 1
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an unlisted integer is invalid", x do
+      data = 3
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
 end

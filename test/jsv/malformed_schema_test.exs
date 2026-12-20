@@ -64,4 +64,8 @@ defmodule JSV.MalformedSchemaTest do
   test "$ref pointing to a missing definition" do
     assert_build_error(%{"$ref" => "#/$defs/missing"}, "missing")
   end
+
+  test "pattern refused by the ECMA regex translation" do
+    assert {:error, %BuildError{}} = JSV.build(%{"pattern" => "(*UCP)a"})
+  end
 end

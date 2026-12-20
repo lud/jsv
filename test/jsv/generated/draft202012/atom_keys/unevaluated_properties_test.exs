@@ -507,6 +507,41 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
     end
   end
 
+  describe "unevaluatedProperties with $ref and if/then, then not taken" do
+    setup do
+      json_schema = %JSV.Schema{
+        "$defs": %{base: %JSV.Schema{properties: %{size: true}}},
+        "$ref": "#/$defs/base",
+        type: "object",
+        properties: %{kind: %JSV.Schema{enum: ["a", "b"]}},
+        if: %JSV.Schema{properties: %{kind: %{const: "a"}}},
+        then: %JSV.Schema{properties: %{size: %JSV.Schema{type: "number"}}},
+        unevaluatedProperties: false
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "when if is true, size is evaluated by $ref and then", x do
+      data = %{"kind" => "a", "size" => 1}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "when if is false, size is still evaluated by $ref", x do
+      data = %{"kind" => "b", "size" => 1}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "when if is false and has unevaluated properties", x do
+      data = %{"extra" => true, "kind" => "b", "size" => 1}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "unevaluatedProperties with dependentSchemas" do
     setup do
       json_schema = %JSV.Schema{
@@ -1462,6 +1497,26 @@ defmodule JSV.Generated.Draft202012.AtomKeys.UnevaluatedPropertiesTest do
 
     test "with an unevaluated property that exists at another location", x do
       data = %{"bar" => "bar", "foo" => %{"bar" => "foo"}}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "unevaluatedProperties alongside unevaluatedItems" do
+    setup do
+      json_schema = %JSV.Schema{unevaluatedItems: false, unevaluatedProperties: false}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "an empty object is valid", x do
+      data = %{}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an object with a property is invalid", x do
+      data = %{"foo" => 1}
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

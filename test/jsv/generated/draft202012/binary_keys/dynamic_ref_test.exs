@@ -608,6 +608,38 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DynamicRefTest do
     end
   end
 
+  describe "A $ref to a $dynamicAnchor ignores a $dynamicAnchor of the same name in the dynamic scope" do
+    setup do
+      json_schema = %{
+        "$id" => "https://test.json-schema.org/ref-to-dynamic-anchor-is-static/root",
+        "$defs" => %{
+          "inner" => %{
+            "$id" => "inner",
+            "$dynamicAnchor" => "item",
+            "type" => "string"
+          },
+          "outer" => %{"$dynamicAnchor" => "item", "type" => "null"}
+        },
+        "$ref" => "inner#item"
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "A string is valid", x do
+      data = "a string"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "Null is invalid", x do
+      data = nil
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "A $dynamicRef without anchor in fragment behaves identical to $ref" do
     setup do
       json_schema = %{
@@ -877,6 +909,34 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.DynamicRefTest do
 
     test "follow $dynamicRef to a false schema", x do
       data = %{"false" => 1}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "$dynamicRef alongside $ref (2020)" do
+    setup do
+      json_schema = %{
+        "$defs" => %{
+          "atLeastFive" => %{"$dynamicAnchor" => "atLeastFive", "minimum" => 5},
+          "integer" => %{"type" => "integer"}
+        },
+        "$dynamicRef" => "#atLeastFive",
+        "$ref" => "#/$defs/integer"
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "a value valid against both is valid", x do
+      data = 6
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a value valid only against $ref is invalid", x do
+      data = 1
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

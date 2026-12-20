@@ -104,4 +104,24 @@ defmodule JSV.Generated.Draft7.BinaryKeys.MaximumTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
   end
+
+  describe "exclusiveMaximum alongside a larger maximum" do
+    setup do
+      json_schema = %{"exclusiveMaximum" => 5, "maximum" => 10}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "http://json-schema.org/draft-07/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "below both is valid", x do
+      data = 4
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "below maximum but not below exclusiveMaximum is invalid", x do
+      data = 7
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
 end

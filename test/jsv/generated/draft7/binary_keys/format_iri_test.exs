@@ -238,5 +238,29 @@ defmodule JSV.Generated.Draft7.BinaryKeys.FormatIriTest do
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
+
+    test "a valid IRI with a port", x do
+      data = "http://ƒøø.ßår:8080/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an empty port is valid", x do
+      data = "http://example.com:/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a valid IRI with an IPv6 literal and port", x do
+      data = "http://[::1]:8080/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an at-sign in a rootless path is valid", x do
+      data = "mailto:user@example.com"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
   end
 end

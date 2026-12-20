@@ -319,5 +319,23 @@ defmodule JSV.Generated.Draft202012.AtomKeys.FormatDateTimeTest do
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
+
+    test "an RFC 9557 time-zone suffix is invalid", x do
+      data = "2022-07-08T00:14:07Z[Europe/London]"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an RFC 9557 critical time-zone suffix is invalid", x do
+      data = "2022-07-08T00:14:07+01:00[!Europe/Paris]"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "an RFC 9557 suffix-tag is invalid", x do
+      data = "2022-07-08T00:14:07Z[u-ca=chinese]"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
   end
 end

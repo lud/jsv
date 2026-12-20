@@ -331,5 +331,35 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.FormatUriTest do
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
+
+    test "a URI with a port is valid", x do
+      data = "http://example.com:8080/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a URI with an IPv6 literal and a port is valid", x do
+      data = "http://[::1]:8080/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a URI with user information before an IPv6 literal is valid", x do
+      data = "http://user@[::1]/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a URI with an empty port is valid", x do
+      data = "http://example.com:/"
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a line feed before the colon of the scheme is invalid", x do
+      data = "http\n://example.com/"
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
   end
 end

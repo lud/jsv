@@ -40,6 +40,18 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end
 
+    test "a null value still triggers the dependency", x do
+      data = %{"bar" => nil}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "a null value satisfies the dependency", x do
+      data = %{"bar" => 2, "foo" => nil}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
     test "ignores arrays", x do
       data = ["bar"]
       expected_valid = true
@@ -159,6 +171,46 @@ defmodule JSV.Generated.Draft202012.AtomKeys.DependentRequiredTest do
 
     test "quoted quotes missing dependent", x do
       data = %{"foo\"bar" => 2}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "dependentRequired alongside required" do
+    setup do
+      json_schema = %JSV.Schema{required: ["foo"], dependentRequired: %{foo: ["bar"]}}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "both present is valid", x do
+      data = %{"bar" => 2, "foo" => 1}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "the dependency missing is invalid", x do
+      data = %{"foo" => 1}
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
+  describe "every member of dependentRequired is checked" do
+    setup do
+      json_schema = %JSV.Schema{dependentRequired: %{baz: ["qux"], foo: ["bar"]}}
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "both dependencies satisfied is valid", x do
+      data = %{"bar" => 2, "baz" => 3, "foo" => 1, "qux" => 4}
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "only the first dependency satisfied is invalid", x do
+      data = %{"bar" => 2, "baz" => 3, "foo" => 1}
       expected_valid = false
       JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
     end

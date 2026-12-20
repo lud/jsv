@@ -187,6 +187,48 @@ defmodule JSV.Generated.Draft202012.BinaryKeys.ContainsTest do
     end
   end
 
+  describe "prefixItems + contains" do
+    setup do
+      json_schema = %{
+        "contains" => %{"const" => "admin"},
+        "prefixItems" => [true, %{"type" => "number"}]
+      }
+
+      schema = JsonSchemaSuite.build_schema(json_schema, default_meta: "https://json-schema.org/draft/2020-12/schema")
+      {:ok, json_schema: json_schema, schema: schema}
+    end
+
+    test "empty array", x do
+      data = []
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "shorter than the tuple, no matching item", x do
+      data = ["user"]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "shorter than the tuple, matching item", x do
+      data = ["admin"]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "longer than the tuple, no matching item", x do
+      data = ["user", 1, "guest"]
+      expected_valid = false
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+
+    test "longer than the tuple, matching item after it", x do
+      data = ["user", 1, "admin"]
+      expected_valid = true
+      JsonSchemaSuite.run_test(x.json_schema, x.schema, data, expected_valid, print_errors: false)
+    end
+  end
+
   describe "contains with false if subschema" do
     setup do
       json_schema = %{"contains" => %{"else" => true, "if" => false}}

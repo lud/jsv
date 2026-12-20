@@ -1078,5 +1078,11 @@ defmodule JSV.FormatValidationTest do
       format_root = JSV.build!(%{"format" => "regex"}, formats: true)
       assert {:ok, %Regex{}} = JSV.validate(pattern, format_root, cast_formats: true)
     end
+
+    test "regex format refuses the patterns the ECMA regex translation refuses" do
+      root = JSV.build!(%{"format" => "regex"}, formats: true)
+      assert {:error, %JSV.ValidationError{}} = JSV.validate("(*UCP)a", root)
+      assert {:ok, ~S"^\u0041$"} = JSV.validate(~S"^\u0041$", root)
+    end
   end
 end
