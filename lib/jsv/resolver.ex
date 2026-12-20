@@ -3,6 +3,7 @@ defmodule JSV.Resolver do
   alias JSV.Key
   alias JSV.Ref
   alias JSV.RNS
+  alias JSV.Schema
 
   @moduledoc """
   A behaviour describing the implementation of a [guides/build/custom resolver.
@@ -363,27 +364,13 @@ defmodule JSV.Resolver do
     {id, anchor, dynamic_anchor}
   end
 
-  # Keywords whose value is a map from user-defined names (or patterns) to
-  # subschemas, arrays or other generic maps.
-  @generic_map_keywords [
-    "$defs",
-    "definitions",
-    "dependencies",
-    "dependentSchemas",
-    "patternProperties",
-    "properties"
-  ]
-
   defp scan_schema_pairs(schema, parent_id, nss, meta, path, acc) do
-    EnumExt.reduce_ok(schema, acc, fn
-      {k, v}, acc when k in @generic_map_keywords and is_map(v) ->
-        scan_generic_map(v, parent_id, nss, meta, [k | path], acc)
-
-      {ignored, _}, acc when ignored in ["enum", "const", "examples"] ->
-        {:ok, acc}
-
-      {k, v}, acc ->
-        scan_subschema(v, parent_id, nss, meta, [k | path], acc)
+    EnumExt.reduce_ok(schema, acc, fn {k, v}, acc ->
+      case Schema.descend_context(:schema, k, v) do
+        :schema -> scan_subschema(v, parent_id, nss, meta, [k | path], acc)
+        :schema_map -> scan_generic_map(v, parent_id, nss, meta, [k | path], acc)
+        :data -> {:ok, acc}
+      end
     end)
   end
 
