@@ -593,7 +593,7 @@ defmodule JSV.BuilderTest do
     end
 
     test "normalization warnings are collected on the built Root" do
-      root = JSV.build!(%{enum: [NotASchema.A]}, warnings: :silence)
+      root = JSV.build!(%{"x-note" => [NotASchema.A]}, warnings: :silence)
 
       assert [%{key: :unresolved_module, module: NotASchema.A} = warning] = root.warnings
       refute is_map_key(warning, :rev_path)
@@ -604,7 +604,7 @@ defmodule JSV.BuilderTest do
         JSV.Resolver
         |> mock_for()
         |> stub(:resolve, fn
-          "https://bar.com/schema", _opts -> {:ok, %{enum: [NotASchema.A]}}
+          "https://bar.com/schema", _opts -> {:ok, %{"x-note" => [NotASchema.A]}}
           _other, _opts -> {:error, :not_found}
         end)
 
@@ -709,7 +709,7 @@ defmodule JSV.BuilderTest.IOTest do
     end
 
     test "warnings can be silenced by kind or by specific clause" do
-      schema = %{enum: [NotASchema.A, NotASchema.B]}
+      schema = %{"x-note" => [NotASchema.A, NotASchema.B]}
 
       emit = fn warnings_opt ->
         ExUnit.CaptureIO.capture_io(:stderr, fn -> JSV.build!(schema, warnings: warnings_opt) end)
@@ -734,7 +734,7 @@ defmodule JSV.BuilderTest.IOTest do
 
       stderr =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          JSV.build!(%{enum: [NotASchema.A]}, stacktrace: stacktrace)
+          JSV.build!(%{"x-note" => [NotASchema.A]}, stacktrace: stacktrace)
         end)
 
       assert stderr =~ "NotASchema.A"
@@ -742,7 +742,7 @@ defmodule JSV.BuilderTest.IOTest do
 
       assert "" ==
                ExUnit.CaptureIO.capture_io(:stderr, fn ->
-                 JSV.build!(%{enum: [NotASchema.A]}, stacktrace: stacktrace, warnings: :silence)
+                 JSV.build!(%{"x-note" => [NotASchema.A]}, stacktrace: stacktrace, warnings: :silence)
                end)
     end
   end

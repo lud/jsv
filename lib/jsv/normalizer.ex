@@ -84,63 +84,99 @@ defmodule JSV.Normalizer do
 
   ### Options
 
-  * `:on_general_atom` - A callback accepting an atom found in the data and the
-    accumulator. Must return a JSON-decoded value.
+  * `:on_general_atom` - A function `(atom, context, acc) -> {value, acc}`
+    called for each atom found as a value, other than `true`, `false` and
+    `nil`. It returns the JSON-decoded value replacing the atom, and the new
+    accumulator. Defaults to `default_on_general_atom/3`.
+  * `:context` - The context of the root value. Defaults to `nil`.
+  * `:descend` - A function `(parent_context, key, value) -> context` returning
+    the context of a value found under `key` in a map. It receives the key and
+    the value as given, before they are normalized. List items keep the context
+    of their list. Defaults to returning the parent context.
+
+  The context lets `:on_general_atom` handle an atom according to where it is
+  found. `JSV.Schema.normalize/2` uses it to tell schemas from data, with
+  `JSV.Schema.descend_context/3`.
 
   ### Examples
 
-      iex> on_general_atom = fn atom, acc ->
+  The callback below collects the atoms it finds in the accumulator.
+
+      iex> on_general_atom = fn atom, _context, acc ->
       ...>   {"found:\#{atom}", [atom|acc]}
       ...> end
       iex> opts = [on_general_atom: on_general_atom]
       iex> acc_in = []
       iex> JSV.Normalizer.normalize(%{an_atom: SomeAtom, a_string: "hello"}, acc_in, opts)
       {%{"an_atom" => "found:Elixir.SomeAtom", "a_string" => "hello"}, [SomeAtom]}
+
+  With a context, the callback here uppercases the atoms found under a `codes`
+  key, at any depth below it.
+
+      iex> descend = fn
+      ...>   _context, :codes, _value -> :code
+      ...>   context, _key, _value -> context
+      ...> end
+      iex> on_general_atom = fn
+      ...>   atom, :code, acc -> {atom |> Atom.to_string() |> String.upcase(), acc}
+      ...>   atom, _context, acc -> {Atom.to_string(atom), acc}
+      ...> end
+      iex> opts = [context: :root, descend: descend, on_general_atom: on_general_atom]
+      iex> JSV.Normalizer.normalize(%{name: :joe, codes: [:abc, :def]}, nil, opts)
+      {%{"name" => "joe", "codes" => ["ABC", "DEF"]}, nil}
   """
   @spec normalize(term, term, keyword) :: {json_decoded_form, term}
   def normalize(term, acc_in, opts) when is_list(opts) do
     on_general_atom =
       case Keyword.fetch(opts, :on_general_atom) do
-        {:ok, f} when is_function(f, 2) -> f
-        :error -> &default_on_general_atom/2
+        {:ok, f} when is_function(f, 3) -> f
+        :error -> &default_on_general_atom/3
       end
 
-    Traverse.postwalk(term, acc_in, fn
-      {:val, v}, acc when is_binary(v) when is_list(v) when is_map(v) when is_number(v) ->
+    context = Keyword.get(opts, :context)
+
+    descend =
+      case Keyword.fetch(opts, :descend) do
+        {:ok, f} when is_function(f, 3) -> f
+        :error -> fn context, _key, _value -> context end
+      end
+
+    Traverse.postwalk(term, acc_in, context, descend, fn
+      {:val, v}, _context, acc when is_binary(v) when is_list(v) when is_map(v) when is_number(v) ->
         {v, acc}
 
-      {:val, v}, acc when v in [true, false, nil] ->
+      {:val, v}, _context, acc when v in [true, false, nil] ->
         {v, acc}
 
-      {:val, v}, acc when is_atom(v) ->
-        on_general_atom.(v, acc)
+      {:val, v}, context, acc when is_atom(v) ->
+        on_general_atom.(v, context, acc)
 
-      {:val, other}, _acc ->
+      {:val, other}, _context, _acc ->
         raise ArgumentError, "invalid value in JSON data: #{inspect(other)}"
 
-      {:key, k}, acc when is_binary(k) ->
+      {:key, k}, _context, acc when is_binary(k) ->
         {k, acc}
 
-      {:key, k}, acc when is_atom(k) ->
+      {:key, k}, _context, acc when is_atom(k) ->
         {Atom.to_string(k), acc}
 
-      {:key, k}, acc when is_number(k) ->
+      {:key, k}, _context, acc when is_number(k) ->
         {to_string(k), acc}
 
-      {:key, other}, _acc ->
+      {:key, other}, _context, _acc ->
         raise ArgumentError, "invalid key in JSON data: #{inspect(other)}"
 
-      {:struct, %_{} = struct, cont}, acc ->
+      {:struct, %_{} = struct, cont}, _context, acc ->
         cont.(JSV.Normalizer.Normalize.normalize(struct), acc)
     end)
   end
 
   @doc """
   Default implementation for the `:on_general_atom` option of `normalize/2` and
-  `normalize/3`. Transforms atoms to strings.
+  `normalize/3`. Transforms atoms to strings, whatever their context.
   """
-  @spec default_on_general_atom(atom, term) :: {String.t(), term}
-  def default_on_general_atom(atom, acc) do
+  @spec default_on_general_atom(atom, term, term) :: {String.t(), term}
+  def default_on_general_atom(atom, _context, acc) do
     {Atom.to_string(atom), acc}
   end
 end

@@ -155,6 +155,42 @@ defmodule JSV.NormalizerCollectTest do
     defschema foo: string(), subs: array_of(one_of([NestedParent, NestedMutualA]))
   end
 
+  defmodule SchemaMod do
+    @spec json_schema :: map
+    def json_schema do
+      %{title: "SchemaMod", type: :string}
+    end
+  end
+
+  defmodule CollectedWithData do
+    @spec json_schema :: map
+    def json_schema do
+      %{title: "CollectedWithData", enum: [SchemaMod], properties: %{a: SchemaMod}}
+    end
+  end
+
+  describe "self contained normalization, atoms in data" do
+    test "a schema module and an Elixir-prefixed atom under enum become strings, no $defs, no warning" do
+      assert {%{"enum" => ["Elixir.JSV.NormalizerCollectTest.SchemaMod", "Elixir.NotASchema.InEnum"]}, []} ==
+               Schema.normalize_collect(%{enum: [SchemaMod, NotASchema.InEnum]}, warnings: :return)
+    end
+
+    test "schemas collected into $defs are normalized from the schema context" do
+      assert {%{
+                "properties" => %{"c" => %{"$ref" => "#/$defs/CollectedWithData"}},
+                "$defs" => %{
+                  "CollectedWithData" => %{
+                    "title" => "CollectedWithData",
+                    "enum" => ["Elixir.JSV.NormalizerCollectTest.SchemaMod"],
+                    "properties" => %{"a" => %{"$ref" => "#/$defs/SchemaMod"}}
+                  },
+                  "SchemaMod" => %{"title" => "SchemaMod", "type" => "string"}
+                }
+              }, []} ==
+               Schema.normalize_collect(%{properties: %{c: CollectedWithData}}, warnings: :return)
+    end
+  end
+
   describe "self contained normalization" do
     test "no nested schema" do
       # instead of returning a ref, if the top schema is module-based it is

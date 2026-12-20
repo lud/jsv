@@ -62,8 +62,8 @@ lib/jsv/format_validator/default/optional/hostname.ex:62-67 488263a15d4b Baselin
 lib/jsv/format_validator/default/optional/uuid.ex:5 bc4f49cf8720 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/helpers/enum_ext.ex:15 fa14eb78938b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/helpers/opts_validator.ex:78 341e7bbe5bd1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/helpers/traverse.ex:73 7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/helpers/traverse.ex:94 fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/helpers/traverse.ex:116 7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/helpers/traverse.ex:137 fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/key.ex:113-142 452cd4b090f4 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/ref.ex:32 9e34548b0286 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/ref.ex:149 915c89fa381c Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -109,10 +109,10 @@ lib/jsv/schema.ex:243-251 9a56dcf1bdc7 Baseline: uncovered before excuse was set
 lib/jsv/schema.ex:348 24e0e20867f6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/schema.ex:384 644f40e01bb2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/schema.ex:481 4bb3c2856864 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:739 570b2aef08c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:761 23a71b5ce174 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:768 f40dc8cc945d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:847 029233330061 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/schema.ex:766 570b2aef08c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/schema.ex:788 23a71b5ce174 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/schema.ex:795 f40dc8cc945d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/schema.ex:981 029233330061 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/schema/helpers.ex:453 4a9454b0cc28 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/schema/helpers.ex:468 09c3b9134b76 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/schema/helpers_compiler.ex:5-51 5b916adedc76 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

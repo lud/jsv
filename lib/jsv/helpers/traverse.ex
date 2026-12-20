@@ -63,8 +63,51 @@ defmodule JSV.Helpers.Traverse do
   """
   @spec postwalk(data, acc, (postwalk_item, acc -> {data, acc})) :: {data, acc} when data: term, acc: term
   def postwalk(data, acc, fun) when is_function(fun, 2) do
-    {data, acc} = postwalk_subs(data, acc, fun)
-    postwalk_parent(data, acc, fun)
+    postwalk(data, acc, nil, fn context, _key, _value -> context end, fn item, _context, acc -> fun.(item, acc) end)
+  end
+
+  @doc """
+  Updates a JSON-compatible data structure like `postwalk/3`, and passes a
+  context down the data.
+
+  The callback receives `(item, context, acc)` and returns a `{new_value,
+  new_acc}` tuple, with the same items as `postwalk/3`.
+
+  The root value has the given `context`. For each pair of a map,
+  `descend.(parent_context, key, value)` returns the context of the value and of
+  everything below it. It is called before the value is traversed, with the key
+  and the value as given in the data.
+
+  * A value is given to the callback with its own context.
+  * A key is given to the callback with the context of the map holding it.
+  * List items and tuple elements have the context of their container.
+  * The continuation of a struct traverses the given data with the context of
+    the struct.
+
+  The context only flows down: siblings each start from the context of their
+  parent.
+
+  The example below records the path of the keys leading to each integer.
+
+      iex> descend = fn path, key, _value -> [key | path] end
+      iex> fun = fn
+      ...>   {:val, n}, path, acc when is_integer(n) -> {n, [{n, Enum.reverse(path)} | acc]}
+      ...>   {_, value}, _path, acc -> {value, acc}
+      ...> end
+      iex> {_, acc} = JSV.Helpers.Traverse.postwalk(%{a: 1, b: %{c: [2, 3]}}, [], [], descend, fun)
+      iex> Enum.reverse(acc)
+      [{1, [:a]}, {2, [:b, :c]}, {3, [:b, :c]}]
+  """
+  @spec postwalk(
+          data,
+          acc,
+          context,
+          (context, term, term -> context),
+          (postwalk_item, context, acc -> {data, acc})
+        ) :: {data, acc}
+        when data: term, acc: term, context: term
+  def postwalk(data, acc, context, descend, fun) when is_function(descend, 3) and is_function(fun, 3) do
+    walk(data, acc, context, descend, fun)
   rescue
     e in ArgumentError ->
       stack =
@@ -97,70 +140,75 @@ defmodule JSV.Helpers.Traverse do
     zyx ++ cba
   end
 
-  defp postwalk_parent(struct, acc, fun) when is_struct(struct) do
+  defp walk(data, acc, context, descend, fun) do
+    {data, acc} = walk_subs(data, acc, context, descend, fun)
+    walk_parent(data, acc, context, descend, fun)
+  end
+
+  defp walk_parent(struct, acc, context, descend, fun) when is_struct(struct) do
     cont = fn
       value, _acc when is_struct(value) ->
         raise ArgumentError, "continuation function does not accept structs, got: #{inspect(value)}"
 
       value, acc when is_map(value) ->
-        postwalk_map_pairs(value, acc, fun)
+        walk_map_pairs(value, acc, context, descend, fun)
 
       value, acc ->
-        postwalk(value, acc, fun)
+        walk(value, acc, context, descend, fun)
     end
 
-    fun.({:struct, struct, cont}, acc)
+    fun.({:struct, struct, cont}, context, acc)
   end
 
-  defp postwalk_parent(data, acc, fun) do
-    fun.({:val, data}, acc)
+  defp walk_parent(data, acc, context, _descend, fun) do
+    fun.({:val, data}, context, acc)
   end
 
-  defp postwalk_subs(struct, acc, _fun) when is_struct(struct) do
+  defp walk_subs(struct, acc, _context, _descend, _fun) when is_struct(struct) do
     # Iteration on the struct is made in the continuation function
     {struct, acc}
   end
 
-  defp postwalk_subs(map, acc, fun) when is_map(map) do
-    postwalk_map_pairs(map, acc, fun)
+  defp walk_subs(map, acc, context, descend, fun) when is_map(map) do
+    walk_map_pairs(map, acc, context, descend, fun)
   end
 
-  defp postwalk_subs(list, acc, fun) when is_list(list) do
-    Enum.map_reduce(list, acc, fn item, acc -> {_v, _acc} = postwalk(item, acc, fun) end)
+  defp walk_subs(list, acc, context, descend, fun) when is_list(list) do
+    Enum.map_reduce(list, acc, fn item, acc -> {_v, _acc} = walk(item, acc, context, descend, fun) end)
   end
 
   # small optimization for 2-tuples
-  defp postwalk_subs({a, b}, acc, fun) do
-    {a, acc} = postwalk(a, acc, fun)
-    {b, acc} = postwalk(b, acc, fun)
+  defp walk_subs({a, b}, acc, context, descend, fun) do
+    {a, acc} = walk(a, acc, context, descend, fun)
+    {b, acc} = walk(b, acc, context, descend, fun)
     {{a, b}, acc}
   end
 
-  defp postwalk_subs(tuple, acc, fun) when is_tuple(tuple) do
+  defp walk_subs(tuple, acc, context, descend, fun) when is_tuple(tuple) do
     {elems, acc} =
       tuple
       |> Tuple.to_list()
-      |> Enum.map_reduce(acc, fn item, acc -> {_v, _acc} = postwalk(item, acc, fun) end)
+      |> Enum.map_reduce(acc, fn item, acc -> {_v, _acc} = walk(item, acc, context, descend, fun) end)
 
     {List.to_tuple(elems), acc}
   end
 
-  defp postwalk_subs(data, acc, _fun) do
+  defp walk_subs(data, acc, _context, _descend, _fun) do
     {data, acc}
   end
 
-  defp postwalk_map_pairs(map, acc, fun) do
+  defp walk_map_pairs(map, acc, context, descend, fun) do
     iter = :maps.iterator(map, :ordered)
-    {pairs, acc} = do_map_pairs(iter, [], acc, fun)
+    {pairs, acc} = walk_pairs(iter, [], acc, context, descend, fun)
     {Map.new(pairs), acc}
   end
 
-  defp do_map_pairs(iter, pairs, acc, fun) do
+  defp walk_pairs(iter, pairs, acc, context, descend, fun) do
     case :maps.next(iter) do
       {k, v, iter1} ->
-        {v, acc} = postwalk(v, acc, fun)
-        {k, acc} = fun.({:key, k}, acc)
-        do_map_pairs(iter1, [{k, v} | pairs], acc, fun)
+        {v, acc} = walk(v, acc, descend.(context, k, v), descend, fun)
+        {k, acc} = fun.({:key, k}, context, acc)
+        walk_pairs(iter1, [{k, v} | pairs], acc, context, descend, fun)
 
       :none ->
         {pairs, acc}

@@ -128,6 +128,132 @@ defmodule JSV.Helpers.TraverseTest do
     end
   end
 
+  describe "postwalk traversal with a context" do
+    defp append_key(context, key, _value) do
+      context ++ [key]
+    end
+
+    defp no_descend(_context, _key, _value) do
+      raise "descend should not be called"
+    end
+
+    # Returns the item unchanged and records it with its context.
+    defp record(item, context, acc) do
+      case item do
+        {:struct, struct, _cont} -> {struct, [{{:struct, struct}, context} | acc]}
+        {_, value} -> {value, [{item, context} | acc]}
+      end
+    end
+
+    defp calls(acc, kind) do
+      acc
+      |> :lists.reverse()
+      |> Enum.filter(fn {item, _context} -> elem(item, 0) == kind end)
+    end
+
+    test "the root value is given with the initial context" do
+      assert {1, [{{:val, 1}, :initial}]} == Traverse.postwalk(1, [], :initial, &no_descend/3, &record/3)
+    end
+
+    test "descend is called with the parent context, the key and the value not yet traversed" do
+      parent = self()
+
+      descend = fn context, key, value ->
+        send(parent, {:descend, context, key, value})
+        {:under, key}
+      end
+
+      fun = fn
+        {:val, 1}, _context, acc -> {10, acc}
+        {:val, map}, _context, acc when is_map(map) -> {Map.put(map, :changed, true), acc}
+        {:key, key}, _context, acc -> {to_string(key), acc}
+      end
+
+      assert {%{"a" => %{"b" => 10, changed: true}, changed: true}, nil} ==
+               Traverse.postwalk(%{a: %{b: 1}}, nil, :initial, descend, fun)
+
+      assert [{:descend, :initial, :a, %{b: 1}}, {:descend, {:under, :a}, :b, 1}] == receive_all_descend()
+    end
+
+    test "a value is given with the context descend returned, values below descend from it" do
+      {data, acc} = Traverse.postwalk(%{a: %{b: 1}}, [], [], &append_key/3, &record/3)
+
+      assert %{a: %{b: 1}} == data
+
+      assert [
+               {{:val, 1}, [:a, :b]},
+               {{:val, %{b: 1}}, [:a]},
+               {{:val, %{a: %{b: 1}}}, []}
+             ] == calls(acc, :val)
+    end
+
+    test "a key is given with the context of the map holding it" do
+      {_data, acc} = Traverse.postwalk(%{a: %{b: 1}}, [], [], &append_key/3, &record/3)
+
+      assert [{{:key, :b}, [:a]}, {{:key, :a}, []}] == calls(acc, :key)
+    end
+
+    test "list items and tuple elements are given with the context of their container" do
+      data = %{l: [1, {2, 3}, {4, 5, 6}]}
+      {_data, acc} = Traverse.postwalk(data, [], [], &append_key/3, &record/3)
+
+      assert [
+               {{:val, 1}, [:l]},
+               {{:val, 2}, [:l]},
+               {{:val, 3}, [:l]},
+               {{:val, {2, 3}}, [:l]},
+               {{:val, 4}, [:l]},
+               {{:val, 5}, [:l]},
+               {{:val, 6}, [:l]},
+               {{:val, {4, 5, 6}}, [:l]},
+               {{:val, [1, {2, 3}, {4, 5, 6}]}, [:l]},
+               {{:val, data}, []}
+             ] == calls(acc, :val)
+    end
+
+    test "a struct is given with its context, its continuation walks from the struct context" do
+      struct = %SomeStruct{enum: [1]}
+
+      fun = fn
+        {:struct, %SomeStruct{} = s, cont}, context, acc ->
+          acc = [{{:struct, s}, context} | acc]
+          cont.(Map.from_struct(s), acc)
+
+        item, context, acc ->
+          record(item, context, acc)
+      end
+
+      assert {%{s: %{enum: [1]}}, acc} = Traverse.postwalk(%{s: struct}, [], [], &append_key/3, fun)
+
+      assert [
+               {{:struct, struct}, [:s]},
+               {{:val, 1}, [:s, :enum]},
+               {{:val, [1]}, [:s, :enum]},
+               {{:key, :enum}, [:s]},
+               {{:key, :s}, []},
+               {{:val, %{s: %{enum: [1]}}}, []}
+             ] == :lists.reverse(acc)
+    end
+
+    test "siblings descend from the map context, not from a sibling" do
+      {_data, acc} = Traverse.postwalk(%{a: 1, b: 2}, [], [], &append_key/3, &record/3)
+
+      assert [
+               {{:val, 1}, [:a]},
+               {{:val, 2}, [:b]},
+               {{:val, %{a: 1, b: 2}}, []}
+             ] == calls(acc, :val)
+    end
+  end
+
+  defp receive_all_descend(acc \\ []) do
+    receive do
+      {:descend, _, _, _} = msg -> receive_all_descend([msg | acc])
+    after
+      0 -> :lists.reverse(acc)
+    end
+  end
+
   describe "prewalk traversal" do
     test "sees parents before children" do
       # * prewalk is called on the parents before the children.

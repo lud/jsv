@@ -505,12 +505,16 @@ defmodule JSV.Schema do
   * `JSV.Schema` structs pairs where the value is `nil` will be removed.
     `%JSV.Schema{type: :object, properties: nil, allOf: nil, ...}` becomes
     `%{"type" => "object"}`.
-  * Modules names that export a schema will be converted to a raw schema with a
-    reference to that module that can be resolved automatically by
-    `JSV.Resolver.Internal`.
-  * Other atoms are converted to strings. An atom starting with `Elixir.` is
-    most likely an unresolved module reference, such as a typo or a missing
-    alias, so it also produces an `:unresolved_module` warning.
+  * In schema positions, modules names that export a schema will be converted
+    to a raw schema with a reference to that module that can be resolved
+    automatically by `JSV.Resolver.Internal`.
+  * Other atoms in schema positions are converted to strings. An atom starting
+    with `Elixir.` is most likely an unresolved module reference, such as a typo
+    or a missing alias, so it also produces an `:unresolved_module` warning.
+  * Atoms in data, such as the values of `enum`, `required` or `format`, are
+    converted to strings directly, without looking up a module.
+
+  `descend_context/3` tells schema positions from data.
 
   ### Options
 
@@ -536,6 +540,14 @@ defmodule JSV.Schema do
 
       iex> JSV.Schema.normalize(AModuleWithoutExportedSchema, warnings: :silence)
       "Elixir.AModuleWithoutExportedSchema"
+
+  A module under a data keyword is a plain value.
+
+      iex> JSV.Schema.normalize(%{properties: %{a: ASchemaExportingModule}, enum: [ASchemaExportingModule]})
+      %{
+        "properties" => %{"a" => %{"$ref" => "jsv:module:Elixir.ASchemaExportingModule"}},
+        "enum" => ["Elixir.ASchemaExportingModule"]
+      }
   """
   @spec normalize(term, keyword) :: normal_result | {normal_result, [map]}
         when normal_result: %{optional(binary) => schema_data} | [schema_data] | number | binary | boolean | nil
@@ -544,12 +556,18 @@ defmodule JSV.Schema do
     stacktrace = validate_normalize_stacktrace(opts)
 
     normalize_opts = [
-      on_general_atom: fn atom, warnings ->
-        if schema_module?(atom) do
-          {%{"$ref" => Internal.module_to_uri(atom)}, warnings}
-        else
-          atom_to_string(atom, warnings)
-        end
+      context: :schema,
+      descend: &descend_context/3,
+      on_general_atom: fn
+        atom, :data, warnings ->
+          {Atom.to_string(atom), warnings}
+
+        atom, :schema, warnings ->
+          if schema_module?(atom) do
+            {%{"$ref" => Internal.module_to_uri(atom)}, warnings}
+          else
+            atom_to_string(atom, warnings)
+          end
       end
     ]
 
@@ -606,9 +624,12 @@ defmodule JSV.Schema do
   end
 
   @doc """
-  Behaves like `normalize/1` but all nested module-based schemas are collected
+  Behaves like `normalize/2` but all nested module-based schemas are collected
   into `$defs` so the result is a self contained schema, whereas the default
   normalization function returns references for `JSV.Resolver.Internal`.
+
+  Only modules in schema positions are collected. Atoms in data are converted to
+  strings, as with `normalize/2`.
 
   Schemas are collected using their title for the key under `$defs`. If multiple
   schemas use the same title, the title is suffixed with `_1`, `_2` and so on.
@@ -674,26 +695,32 @@ defmodule JSV.Schema do
     }
 
     normalize_opts = [
-      on_general_atom: fn atom, acc ->
-        if schema_module?(atom) do
-          case Map.fetch(acc.modules, atom) do
-            {:ok, ref} ->
-              {%{"$ref" => ref}, acc}
+      context: :schema,
+      descend: &descend_context/3,
+      on_general_atom: fn
+        atom, :data, acc ->
+          {Atom.to_string(atom), acc}
 
-            :error ->
-              schema = from_module(atom)
-              title = module_schema_title(schema, atom)
-              refname = available_module_schema_refname(acc.defs, title)
-              ref = "#/$defs/#{refname}"
-              acc = put_in(acc.modules[atom], ref)
-              acc = put_in(acc.defs[refname], :__placeholder__)
-              acc = update_in(acc.pending, &[{refname, schema} | &1])
-              {%{"$ref" => ref}, acc}
+        atom, :schema, acc ->
+          if schema_module?(atom) do
+            case Map.fetch(acc.modules, atom) do
+              {:ok, ref} ->
+                {%{"$ref" => ref}, acc}
+
+              :error ->
+                schema = from_module(atom)
+                title = module_schema_title(schema, atom)
+                refname = available_module_schema_refname(acc.defs, title)
+                ref = "#/$defs/#{refname}"
+                acc = put_in(acc.modules[atom], ref)
+                acc = put_in(acc.defs[refname], :__placeholder__)
+                acc = update_in(acc.pending, &[{refname, schema} | &1])
+                {%{"$ref" => ref}, acc}
+            end
+          else
+            {string, warnings} = atom_to_string(atom, acc.warnings)
+            {string, %{acc | warnings: warnings}}
           end
-        else
-          {string, warnings} = atom_to_string(atom, acc.warnings)
-          {string, %{acc | warnings: warnings}}
-        end
       end
     ]
 
@@ -771,6 +798,113 @@ defmodule JSV.Schema do
     end
   end
 
+  gen_keywords = fn atoms -> atoms ++ Enum.map(atoms, &Atom.to_string/1) end
+
+  @list_data_keywords gen_keywords.(~w(enum examples required)a)
+  @any_data_keywords gen_keywords.(~w(const default example)a)
+  @string_data_keywords gen_keywords.(~w($comment $id $ref $schema $anchor $dynamicRef $dynamicAnchor
+    format title description pattern contentEncoding contentMediaType)a)
+  @string_or_list_data_keywords gen_keywords.(~w(type x-jsv-cast)a)
+  @map_data_keywords gen_keywords.(~w(dependentRequired)a)
+  @name_map_keywords gen_keywords.(~w(properties patternProperties $defs definitions dependentSchemas dependencies)a)
+
+  @typedoc """
+  The position of a value in a schema during normalization, see
+  `descend_context/3`.
+  """
+  @type normalize_context :: :schema | :schema_map | :data
+
+  @doc """
+  Returns the context of a `value` found under `key` in a map whose context is
+  `context`.
+
+  Normalization starts in the `:schema` context and calls this function for
+  each map key on the way down. The context tells how atoms are normalized:
+
+  * `:schema` - The value is a schema, or a value inside a schema such as the
+    list of `anyOf` or a custom keyword. Atoms naming a schema module are
+    converted to a reference.
+  * `:schema_map` - The value is a map of names to schemas, such as the value of
+    `properties`. Every value in that map is in the `:schema` context.
+  * `:data` - The value is plain data. Atoms are converted to strings, and
+    everything below stays in the `:data` context.
+
+  List items keep the context of their list. Keys are accepted as atoms or
+  strings.
+
+  For example, `required` holds a list of property names, and the value of
+  `properties` maps names to schemas:
+
+      iex> JSV.Schema.descend_context(:schema, :required, [:name, :email])
+      :data
+
+      iex> JSV.Schema.descend_context(:schema, "properties", %{"name" => %{}})
+      :schema_map
+
+  A property named like a keyword holds a schema:
+
+      iex> JSV.Schema.descend_context(:schema_map, :enum, ASchemaExportingModule)
+      :schema
+
+  A keyword is data only when its value has the type the keyword expects:
+
+  * A list for `enum`, `examples` and `required`.
+  * Any value for `const`, `default` and `example`.
+  * An atom or a string for `format`, `title`, `description`, `$comment`, `$id`,
+    `$ref`, `$schema`, `$anchor`, `$dynamicRef`, `$dynamicAnchor`, `pattern`,
+    `contentEncoding` and `contentMediaType`.
+  * An atom, a string or a list for `type` and `x-jsv-cast`.
+  * A map for `dependentRequired`.
+
+  The value of `properties`, `patternProperties`, `$defs`, `definitions`,
+  `dependentSchemas` and `dependencies` is in the `:schema_map` context when it
+  is a map.
+
+  Any other value stays in the `:schema` context, so a custom vocabulary can
+  give a schema module to one of these keywords:
+
+      iex> JSV.Schema.descend_context(:schema, :required, ASchemaExportingModule)
+      :schema
+  """
+  @spec descend_context(normalize_context, term, term) :: normalize_context
+  def descend_context(:data, _key, _value) do
+    :data
+  end
+
+  def descend_context(:schema_map, _key, _value) do
+    :schema
+  end
+
+  def descend_context(:schema, key, value) when key in @list_data_keywords and is_list(value) do
+    :data
+  end
+
+  def descend_context(:schema, key, _value) when key in @any_data_keywords do
+    :data
+  end
+
+  def descend_context(:schema, key, value)
+      when key in @string_data_keywords and (is_atom(value) or is_binary(value)) do
+    :data
+  end
+
+  def descend_context(:schema, key, value)
+      when key in @string_or_list_data_keywords and (is_atom(value) or is_binary(value) or is_list(value)) do
+    :data
+  end
+
+  def descend_context(:schema, key, value) when key in @map_data_keywords and is_map(value) do
+    :data
+  end
+
+  def descend_context(:schema, key, value) when key in @name_map_keywords and is_map(value) do
+    :schema_map
+  end
+
+  def descend_context(:schema, _key, _value) do
+    :schema
+  end
+
   @common_atom_values [
     true,
     false,
@@ -809,7 +943,7 @@ defmodule JSV.Schema do
   ]
 
   @doc """
-  Returns whether the given atom is a module with a `schema/0` exported
+  Returns whether the given atom is a module with a `json_schema/0` exported
   function.
   """
   @spec schema_module?(atom) :: boolean

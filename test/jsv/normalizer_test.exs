@@ -17,9 +17,9 @@ defmodule JSV.NormalizerTest do
     end
 
     test "warnings can be returned" do
-      assert {%{"enum" => ["Elixir.NotASchema.A", "not_a_module", true]},
+      assert {%{"anyOf" => ["Elixir.NotASchema.A", "not_a_module", true]},
               [%{key: :unresolved_module, module: NotASchema.A}]} =
-               Schema.normalize(%{enum: [NotASchema.A, :not_a_module, true]}, warnings: :return)
+               Schema.normalize(%{anyOf: [NotASchema.A, :not_a_module, true]}, warnings: :return)
 
       assert {%{"properties" => %{"a" => "Elixir.NotASchema.A", "b" => "Elixir.NotASchema.B"}},
               [%{key: :unresolved_module}, %{key: :unresolved_module}]} =
@@ -228,6 +228,121 @@ defmodule JSV.NormalizerTest do
       end
     end
   end
+
+  defmodule SchemaMod do
+    @spec json_schema :: map
+    def json_schema do
+      %{type: :string}
+    end
+  end
+
+  describe "schema normalization, atoms in data" do
+    test "a schema module under enum becomes its string, no $ref" do
+      assert {%{"enum" => ["Elixir.JSV.NormalizerTest.SchemaMod"]}, []} ==
+               Schema.normalize(%{enum: [SchemaMod]}, warnings: :return)
+    end
+
+    test "an Elixir-prefixed atom that is not a module under enum becomes its string, no warning" do
+      assert {%{"enum" => ["Elixir.NotASchema.InEnum"]}, []} ==
+               Schema.normalize(%{enum: [NotASchema.InEnum]}, warnings: :return)
+    end
+
+    @tag :tmp_dir
+    test "a schema module not loaded yet under enum becomes its string and is not loaded", %{tmp_dir: tmp_dir} do
+      module = unloaded_schema_module(tmp_dir)
+      refute :code.is_loaded(module)
+
+      assert {%{"enum" => [Atom.to_string(module)]}, []} ==
+               Schema.normalize(%{enum: [module]}, warnings: :return)
+
+      refute :code.is_loaded(module)
+    end
+
+    test "data nested under data becomes strings, no $ref" do
+      assert {%{"default" => %{"properties" => %{"a" => "Elixir.JSV.NormalizerTest.SchemaMod"}}}, []} ==
+               Schema.normalize(%{default: %{properties: %{a: SchemaMod}}}, warnings: :return)
+    end
+
+    test "a schema module under enum in a JSV.Schema struct becomes its string, no $ref" do
+      assert {%{"enum" => ["Elixir.JSV.NormalizerTest.SchemaMod"]}, []} ==
+               Schema.normalize(%Schema{enum: [SchemaMod]}, warnings: :return)
+    end
+  end
+
+  describe "schema normalization, atoms in schema positions keep their behaviour" do
+    test "properties named like data keywords become $ref" do
+      ref = %{"$ref" => Internal.module_to_uri(SchemaMod)}
+
+      assert {%{"properties" => %{"enum" => ^ref, "type" => ^ref}}, []} =
+               Schema.normalize(%{properties: %{enum: SchemaMod, type: SchemaMod}}, warnings: :return)
+    end
+
+    test "a data keyword with a value of another type becomes a $ref" do
+      assert {%{"required" => %{"$ref" => Internal.module_to_uri(SchemaMod)}}, []} ==
+               Schema.normalize(%{required: SchemaMod}, warnings: :return)
+    end
+  end
+
+  describe "generic normalization with a context" do
+    defp record_atom_context(atom, context, acc) do
+      {Atom.to_string(atom), [{atom, context} | acc]}
+    end
+
+    test "with :context and :descend, the callback receives the context descend returned" do
+      descend = fn context, key, _value -> [to_string(key) | context] end
+
+      assert {%{"a" => %{"b" => ["x"]}, "c" => "y"}, acc} =
+               JSV.Normalizer.normalize(%{a: %{b: [:x]}, c: :y}, [],
+                 on_general_atom: &record_atom_context/3,
+                 context: ["root"],
+                 descend: descend
+               )
+
+      assert [x: ["b", "a", "root"], y: ["c", "root"]] == Enum.sort(acc)
+    end
+
+    test "with :context and no :descend, the callback receives the initial context at every depth" do
+      assert {%{"a" => "x", "b" => %{"c" => ["y", %{"d" => "z"}]}}, acc} =
+               JSV.Normalizer.normalize(%{a: :x, b: %{c: [:y, %{d: :z}]}}, [],
+                 on_general_atom: &record_atom_context/3,
+                 context: :initial
+               )
+
+      assert [x: :initial, y: :initial, z: :initial] == Enum.sort(acc)
+    end
+
+    test "without :context and :descend, the callback receives nil" do
+      assert {%{"a" => "x", "b" => %{"c" => ["y"]}}, acc} =
+               JSV.Normalizer.normalize(%{a: :x, b: %{c: [:y]}}, [], on_general_atom: &record_atom_context/3)
+
+      assert [x: nil, y: nil] == Enum.sort(acc)
+    end
+  end
+
+  # Returns a module exporting json_schema/0 that can be loaded from the code
+  # path but is not loaded.
+  defp unloaded_schema_module(tmp_dir) do
+    module = Module.concat(__MODULE__, "Unloaded#{System.unique_integer([:positive])}")
+
+    [{^module, beam}] =
+      Code.compile_quoted(
+        quote do
+          defmodule unquote(module) do
+            def json_schema do
+              %{type: :string}
+            end
+          end
+        end
+      )
+
+    true = :code.soft_purge(module)
+    true = :code.delete(module)
+    true = :code.soft_purge(module)
+    File.write!(Path.join(tmp_dir, "#{module}.beam"), beam)
+    true = Code.prepend_path(tmp_dir)
+    on_exit(fn -> Code.delete_path(tmp_dir) end)
+    module
+  end
 end
 
 defmodule JSV.NormalizerTest.IOTest do
@@ -238,8 +353,8 @@ defmodule JSV.NormalizerTest.IOTest do
     test "unresolved modules are emitted by default" do
       stderr =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          assert %{"enum" => ["Elixir.NotASchema.A"]} == Schema.normalize(%{enum: [NotASchema.A]})
-          assert %{"enum" => ["Elixir.NotASchema.B"]} == Schema.normalize_collect(%{enum: [NotASchema.B]})
+          assert %{"anyOf" => ["Elixir.NotASchema.A"]} == Schema.normalize(%{anyOf: [NotASchema.A]})
+          assert %{"anyOf" => ["Elixir.NotASchema.B"]} == Schema.normalize_collect(%{anyOf: [NotASchema.B]})
         end)
 
       assert stderr =~ "NotASchema.A"
@@ -251,7 +366,7 @@ defmodule JSV.NormalizerTest.IOTest do
 
       stderr =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          Schema.normalize(%{enum: [NotASchema.A]}, stacktrace: stacktrace)
+          Schema.normalize(%{anyOf: [NotASchema.A]}, stacktrace: stacktrace)
         end)
 
       assert stderr =~ "NotASchema.A"
@@ -259,7 +374,7 @@ defmodule JSV.NormalizerTest.IOTest do
 
       stderr =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          Schema.normalize_collect(%{enum: [NotASchema.B]}, stacktrace: stacktrace)
+          Schema.normalize_collect(%{anyOf: [NotASchema.B]}, stacktrace: stacktrace)
         end)
 
       assert stderr =~ "NotASchema.B"
@@ -269,8 +384,8 @@ defmodule JSV.NormalizerTest.IOTest do
     test "unresolved modules can be silenced" do
       stderr =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
-          Schema.normalize(%{enum: [NotASchema.A]}, warnings: :silence)
-          Schema.normalize_collect(%{enum: [NotASchema.B]}, warnings: {:silence, [unresolved_module: NotASchema.B]})
+          Schema.normalize(%{anyOf: [NotASchema.A]}, warnings: :silence)
+          Schema.normalize_collect(%{anyOf: [NotASchema.B]}, warnings: {:silence, [unresolved_module: NotASchema.B]})
         end)
 
       assert "" == stderr

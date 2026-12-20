@@ -136,9 +136,10 @@ The listing below describe values returned when that option is enabled.
 
 * **support**: Native.
 * **input**: `"[a-zA-Z0-9]"`
-* **output**: `~r/[a-zA-Z0-9]/`
+* **output**: `~r/[a-zA-Z0-9]/u`
 * The format is implemented with the native `Regex` module.
-* The `Regex` module does not follow the `ECMA-262` specification.
+* Compiled with `JSV.Helpers.RegexExt.compile_ecma_regex/1`, the same ECMA-262 translation used by `pattern` and `patternProperties` (for example `\p{Letter}`).
+* The cast `Regex` uses the `u` option. On OTP 28+ its source is also prefixed with `(?aD)(?aW)` so `\d`, `\w` and `\b` stay ASCII-only.
 
 ### relative-json-pointer
 
