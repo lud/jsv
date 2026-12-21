@@ -15,6 +15,8 @@ defmodule JSV.PatternBacktrackingTest do
   # in the first one.
   @evil_matching_pattern "^(?:(a+)+b|a+!)$"
 
+  @list_pattern "^([a-z]+,)*[a-z]+$"
+
   defp evil_subject do
     String.duplicate("a", 3000) <> "!"
   end
@@ -125,5 +127,29 @@ defmodule JSV.PatternBacktrackingTest do
     test "additionalProperties false is indeterminate instead of rejecting valid data", %{pp: pp, key: key} do
       assert_indeterminate(Map.put(pp, "additionalProperties", false), %{key => 1})
     end
+  end
+
+  # A pattern keeping a backtracking frame per repetition exhausts the depth
+  # limit on a long list, before its memory grows with the subject.
+  describe "long list subjects exceeding the depth limit" do
+    test "pattern is indeterminate" do
+      root = JSV.build!(%{"pattern" => @list_pattern})
+      assert_indeterminate_error(JSV.validate(long_list(), root))
+    end
+
+    test "patternProperties is indeterminate" do
+      root = JSV.build!(%{"patternProperties" => %{@list_pattern => true}})
+      assert_indeterminate_error(JSV.validate(%{long_list() => 1}, root))
+    end
+  end
+
+  defp long_list do
+    String.duplicate("abc,", 100_000) <> "abc"
+  end
+
+  defp assert_indeterminate_error(result) do
+    assert {:error, %JSV.ValidationError{} = err} = result
+    assert %{valid: false, details: [unit]} = JSV.normalize_error(err)
+    assert %{errors: [%{kind: :indeterminate_pattern}]} = unit
   end
 end

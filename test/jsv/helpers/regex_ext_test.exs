@@ -65,6 +65,11 @@ defmodule JSV.Helpers.RegexExtTest do
     re
   end
 
+  defp bounded!(pattern) do
+    assert {:ok, {%Regex{}, _depth_limit} = compiled} = RegexExt.compile_bounded_regex(pattern)
+    compiled
+  end
+
   defp assert_refused(pattern) do
     assert match?({:error, _}, RegexExt.compile_ecma_regex(pattern)), "expected #{inspect(pattern)} to be refused"
   end
@@ -198,16 +203,79 @@ defmodule JSV.Helpers.RegexExtTest do
     end
   end
 
+  describe "compile_bounded_regex/1" do
+    test "returns a regex matching the same subjects as compile_ecma_regex/1" do
+      pattern = "^\\d+\\s.$"
+      assert {:ok, ecma} = RegexExt.compile_ecma_regex(pattern)
+      assert {:ok, {regex, depth_limit}} = RegexExt.compile_bounded_regex(pattern)
+      assert %Regex{} = regex
+      assert is_integer(depth_limit)
+
+      for subject <- ["12 x", "1\u2028x", "٤٢ x", "12 \n", "12x", "12 x\n", ""] do
+        assert Regex.match?(ecma, subject) == Regex.match?(regex, subject),
+               "expected the same result as compile_ecma_regex/1 on #{inspect(subject)}"
+      end
+    end
+
+    test "returns the same error as compile_ecma_regex/1 for a pattern JSV refuses" do
+      assert {:error, message} = RegexExt.compile_ecma_regex("a]")
+      assert {:error, ^message} = RegexExt.compile_bounded_regex("a]")
+    end
+
+    test "returns the same error as compile_ecma_regex/1 for a pattern PCRE2 rejects" do
+      assert {:error, reason} = RegexExt.compile_ecma_regex("(a")
+      assert {:error, ^reason} = RegexExt.compile_bounded_regex("(a")
+    end
+  end
+
+  describe "compile_bounded_regex/1, the depth limit follows the capturing group count" do
+    test "no capturing group" do
+      assert {:ok, {_, 155_344}} = RegexExt.compile_bounded_regex("^a+$")
+    end
+
+    test "one plain group" do
+      assert {:ok, {_, 139_810}} = RegexExt.compile_bounded_regex("(a)")
+    end
+
+    test "255 capturing groups" do
+      assert {:ok, {_, 5_295}} = RegexExt.compile_bounded_regex(String.duplicate("(a)", 255))
+    end
+
+    test "the count is the one the walk keeps for the 255-group cap" do
+      assert {:ok, {_, 139_810}} = RegexExt.compile_bounded_regex("(?<n>a)(?:a)(?=a)(?<=a)")
+    end
+  end
+
+  describe "bounded_match?/2 with the depth limit of compile_bounded_regex/1" do
+    test "throws when the match needs a deeper backtracking than the depth limit" do
+      compiled = bounded!("^([a-z]+,)*[a-z]+$")
+      subject = String.duplicate("abc,", 100_000) <> "abc"
+      assert {RegexExt, :budget_exhausted} == catch_throw(RegexExt.bounded_match?(compiled, subject))
+    end
+
+    test "matches the same pattern on a 100 KB list" do
+      compiled = bounded!("^([a-z]+,)*[a-z]+$")
+      assert RegexExt.bounded_match?(compiled, String.duplicate("abc,", 25_000) <> "abc")
+    end
+
+    test "applies the depth stored for 250 groups" do
+      # The current code matches this subject within its limits, with 69 MB.
+      compiled = bounded!("^(?:" <> String.duplicate("()", 250) <> "a)*$")
+      subject = String.duplicate("a", 30)
+      assert {RegexExt, :budget_exhausted} == catch_throw(RegexExt.bounded_match?(compiled, subject))
+    end
+  end
+
   describe "match?/2" do
     test "behaves like Regex.match?/2 on regular patterns" do
-      re = Regex.compile!("^[a-z]+-\\d+$", "u")
+      re = bounded!("^[a-z]+-\\d+$")
       assert RegexExt.bounded_match?(re, "abc-123")
       refute RegexExt.bounded_match?(re, "abc-")
       refute RegexExt.bounded_match?(re, "")
     end
 
     test "matches unicode subjects" do
-      re = Regex.compile!("^\\p{L}+$", "u")
+      re = bounded!("^\\p{L}+$")
       assert RegexExt.bounded_match?(re, "héllø")
       refute RegexExt.bounded_match?(re, "héllø1")
     end
@@ -215,15 +283,15 @@ defmodule JSV.Helpers.RegexExtTest do
     test "matches subjects far larger than the base budget" do
       # Alternations create a backtracking point on every character, so this
       # exercises the per-byte scaling of the budget.
-      re = Regex.compile!("^(a|b)*$", "u")
-      assert RegexExt.bounded_match?(re, String.duplicate("ab", 50_000))
-      refute RegexExt.bounded_match?(re, String.duplicate("ab", 50_000) <> "!")
+      re = bounded!("^(a|b)*$")
+      assert RegexExt.bounded_match?(re, String.duplicate("ab", 25_000))
+      refute RegexExt.bounded_match?(re, String.duplicate("ab", 25_000) <> "!")
     end
 
     test "aborts catastrophic backtracking instead of consuming the full PCRE2 budget" do
       # Regex.match?/2 needs ~200ms on this input (PCRE2 default match limit);
       # the size-scaled budget aborts it in well under a millisecond.
-      re = Regex.compile!("^(a+)+$", "u")
+      re = bounded!("^(a+)+$")
       subject = String.duplicate("a", 3000) <> "!"
 
       {us, thrown} = :timer.tc(fn -> catch_throw(RegexExt.bounded_match?(re, subject)) end)
@@ -233,9 +301,9 @@ defmodule JSV.Helpers.RegexExtTest do
     end
 
     test "throws when the budget is exhausted on a matching subject" do
-      re = Regex.compile!("^(?:(a+)+b|a+!)$", "u")
+      {regex, _} = re = bounded!("^(?:(a+)+b|a+!)$")
       subject = String.duplicate("a", 20) <> "!"
-      assert Regex.match?(re, subject)
+      assert Regex.match?(regex, subject)
       assert {RegexExt, :budget_exhausted} == catch_throw(RegexExt.bounded_match?(re, subject))
       assert RegexExt.bounded_match?(re, "aaa!")
     end

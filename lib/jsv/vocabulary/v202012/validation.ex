@@ -89,7 +89,7 @@ defmodule JSV.Vocabulary.V202012.Validation do
   end
 
   take_keyword :pattern, pattern, acc, builder, _ do
-    re = unwrap_ok(RegexExt.compile_ecma_regex(pattern))
+    re = unwrap_ok(RegexExt.compile_bounded_regex(pattern))
 
     {[{:pattern, {pattern, re}} | acc], builder}
   end

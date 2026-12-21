@@ -79,6 +79,11 @@ defmodule JSV.Helpers.RegexExt do
   """
   @spec translate_ecma_regex(binary) :: binary
   def translate_ecma_regex(ecma_regex) when is_binary(ecma_regex) do
+    {translated, _groups} = translate_counting_groups(ecma_regex)
+    translated
+  end
+
+  defp translate_counting_groups(ecma_regex) do
     if not String.valid?(ecma_regex) do
       refuse("the pattern is not valid UTF-8")
     end
@@ -120,7 +125,20 @@ defmodule JSV.Helpers.RegexExt do
   """
   @spec compile_ecma_regex(binary) :: {:ok, Regex.t()} | {:error, term}
   def compile_ecma_regex(ecma_regex) when is_binary(ecma_regex) do
-    Regex.compile(@ascii_classes <> translate_ecma_regex(ecma_regex), @compile_opts)
+    with {:ok, {regex, _depth_limit}} <- compile_bounded_regex(ecma_regex) do
+      {:ok, regex}
+    end
+  end
+
+  @memory_budget 64 * 1024 * 1024
+
+  @spec compile_bounded_regex(binary) :: {:ok, {Regex.t(), pos_integer}} | {:error, term}
+  def compile_bounded_regex(ecma_regex) when is_binary(ecma_regex) do
+    {translated, groups} = translate_counting_groups(ecma_regex)
+
+    with {:ok, regex} <- Regex.compile(@ascii_classes <> translated, @compile_opts) do
+      {:ok, {regex, div(@memory_budget, 3 * (128 + 16 * (groups + 1)))}}
+    end
   rescue
     e in ArgumentError -> {:error, e.message}
   end
@@ -144,11 +162,11 @@ defmodule JSV.Helpers.RegexExt do
   engine could not determine whether the subject matches, and
   `{JSV.Helpers.RegexExt, :budget_exhausted}` is thrown.
   """
-  @spec bounded_match?(Regex.t(), binary) :: boolean
-  def bounded_match?(%Regex{re_pattern: re_pattern}, subject) when is_binary(subject) do
+  @spec bounded_match?({Regex.t(), pos_integer}, binary) :: boolean
+  def bounded_match?({%Regex{re_pattern: re_pattern}, depth_limit}, subject) when is_binary(subject) do
     limit = min(@max_match_limit, @base_match_limit + @match_limit_per_byte * byte_size(subject))
 
-    opts = [{:match_limit, limit}, {:match_limit_recursion, limit}, {:capture, :none}, :report_errors]
+    opts = [{:match_limit, limit}, {:match_limit_recursion, depth_limit}, {:capture, :none}, :report_errors]
 
     case :re.run(subject, re_pattern, opts) do
       :match -> true
@@ -164,7 +182,7 @@ defmodule JSV.Helpers.RegexExt do
   defp parse_translate(<<?\\, p, ?{, rest::binary>>, acc, st) when p in [?p, ?P] do
     case take_until(rest, ?}, <<>>) do
       {:none, rest} ->
-        <<acc::binary, ?\\, p, ?{, rest::binary>>
+        {<<acc::binary, ?\\, p, ?{, rest::binary>>, st.groups}
 
       {class, <<?}, rest::binary>>} ->
         parse_translate(rest, <<acc::binary, translate_property(p, class)::binary>>, st)
@@ -175,7 +193,7 @@ defmodule JSV.Helpers.RegexExt do
   defp parse_translate(<<?\\, ?Q, rest::binary>>, acc, st) do
     case :binary.split(rest, "\\E") do
       [quoted, rest] -> parse_translate(rest, <<acc::binary, "\\Q", quoted::binary, "\\E">>, st)
-      [quoted] -> <<acc::binary, "\\Q", quoted::binary>>
+      [quoted] -> {<<acc::binary, "\\Q", quoted::binary>>, st.groups}
     end
   end
 
@@ -270,8 +288,8 @@ defmodule JSV.Helpers.RegexExt do
     parse_translate(rest, <<acc::binary, c::utf8>>, st)
   end
 
-  defp parse_translate(<<>>, acc, _st) do
-    acc
+  defp parse_translate(<<>>, acc, st) do
+    {acc, st.groups}
   end
 
   @spec refuse(binary) :: no_return()
