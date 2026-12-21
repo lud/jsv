@@ -134,8 +134,6 @@ defmodule JSV.Debanger do
       v when not is_tuple(v) -> {:ok, v}
       {a, b} -> {:ok, a, b}
       {a, b, c} -> {:ok, a, b, c}
-      {a, b, c, d} -> {:ok, a, b, c, d}
-      {a, b, c, d, e} -> {:ok, a, b, c, d, e}
     end
   end
 end

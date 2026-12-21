@@ -106,39 +106,27 @@ defmodule JSV.Key do
   as chardata.
   """
   @spec to_iodata(t) :: IO.chardata()
-  def to_iodata(bin) when is_binary(bin) do
-    bin
+  def to_iodata({:pointer, ns, [_ | _] = path}) do
+    [to_iodata(ns), "#/" | Enum.map_intersperse(path, "/", &to_iodata_segment/1)]
+  end
+
+  def to_iodata({kind, ns, anchor}) when kind in [:anchor, :dynamic_anchor] do
+    [to_iodata(ns), "#", anchor]
   end
 
   def to_iodata(:root) do
-    [""]
-  end
-
-  def to_iodata({:pointer, ns, [_ | _] = path}) do
-    [ns_to_iodata(ns), "#/" | Enum.map_intersperse(path, "/", &to_iodata_segment/1)]
-  end
-
-  def to_iodata({:dynamic_anchor, ns, anchor}) do
-    [ns_to_iodata(ns), "#/", anchor]
-  end
-
-  def to_iodata({:anchor, ns, anchor}) do
-    [ns_to_iodata(ns), "#/", anchor]
-  end
-
-  defp ns_to_iodata(:root) do
     ""
   end
 
-  defp ns_to_iodata(bin) when is_binary(bin) do
-    bin
-  end
-
-  defp to_iodata_segment(bin) when is_binary(bin) do
-    bin
+  def to_iodata(ns) when is_binary(ns) do
+    ns
   end
 
   defp to_iodata_segment(n) when is_integer(n) do
     Integer.to_string(n)
+  end
+
+  defp to_iodata_segment(segment) do
+    Ref.escape_json_pointer(segment)
   end
 end
