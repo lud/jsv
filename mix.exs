@@ -56,9 +56,6 @@ defmodule JSV.MixProject do
       {:idna, "~> 6.0 or ~> 7.0 or ~> 8.0"},
 
       # Dev
-      {:eflambe, "~> 0.3", only: :dev},
-      # eflambe pulls an old meck that does not compile on recent OTP; override it.
-      {:meck, "~> 1.0", only: :dev, override: true},
       {:libdev, ">= 0.0.0", only: [:dev, :test], runtime: false},
       {:readmix, "~> 0.6", only: [:dev, :test], runtime: false},
 
