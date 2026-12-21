@@ -61,7 +61,7 @@ Add `jsv` to your `mix.exs`:
 ```elixir
 defp deps do
   [
-    {:jsv, "~> 0.28"},
+    {:jsv, "~> 0.29"},
   ]
 end
 ```

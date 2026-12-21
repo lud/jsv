@@ -2,10 +2,62 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.0] - 2026-12-21
+
+This release changes how atoms in schemas are normalized, brings `pattern`, `patternProperties` and the `regex` format closer to ECMA-262, and bounds the resources a regex can use. Several changes are breaking.
+
+**Most schemas are not affected.** The breaking changes concern edge cases of the regex syntax, very large values, and custom normalizers. Common patterns such as `^[a-z0-9_-]+$` or `^\d{4}-\d{2}-\d{2}$` validate the same data as before. Differences show with values that end with a newline or hold `\r`, U+2028 or U+2029, with PCRE2-only syntax that ECMA-262 does not have, and with values of tens of kilobytes.
+
+**Atoms in schemas.** Normalizing a schema no longer looks up modules for atoms under keywords that hold data, such as `enum`, `const`, `default`, `required`, `format` or `title`. Those atoms become strings directly. This makes normalization of large schemas much faster, and avoids blocking on the code server during compilation. A schema module under one of those keywords, such as `enum: [MySchema]`, is now the string `"Elixir.MySchema"` instead of a `$ref`.
+
+Custom normalizers are affected: the `:on_general_atom` callback of `JSV.Normalizer.normalize/3` now takes 3 arguments, `(atom, context, acc)`, and `JSV.Normalizer.default_on_general_atom/3` replaces `default_on_general_atom/2`.
+
+**ECMA-262 regexes.** Schema regexes are now translated before PCRE2 compiles them, so they match as in ECMA-262 with the `u` flag. Validation results can change:
+
+- `$` no longer matches before a trailing newline: `^abc$` now rejects `"abc\n"`.
+- `.` no longer matches `\r`, U+2028 or U+2029.
+- `\s` and `\S` follow the ECMA-262 whitespace set, and `\v` matches only U+000B.
+- `\uXXXX`, `\u{...}` and long property names such as `\p{Letter}` are supported.
+
+The translation refuses PCRE2 constructs that would change how JSV runs a regex, such as `(*UCP)`, `(?#...)`, `(?x)`, an unescaped `]` outside a class, or more than 255 capturing groups. A schema that uses one in `pattern` or `patternProperties` now fails to build, and the `regex` format reports such values as invalid. The full list is in the `JSV.Helpers.RegexExt` documentation. The one most likely to show in existing schemas is a `]` outside a character class: escape it, as in ECMA-262. For instance `^\[\d+]$` now fails to build, and `^\[\d+\]$` matches `"[12]"` as before.
+
+**Regex memory limit.** Matching a `pattern` or `patternProperties` regex could allocate gigabytes and crash the VM, with a hostile schema or even with a large value. Each match is now limited to 64 MiB. A match that reaches the limit gives an `:indeterminate_pattern` error, like the existing backtracking limit. Patterns that repeat a group now reach it on long values: beyond about 280 KB for `^([a-z]+,)*[a-z]+$`, and about 70 KB for `^(a|b)*$`. The common base64 pattern `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$` reaches it beyond about 600 KB. A repeated character class has no such limit: `^[A-Za-z0-9+/]*={0,2}$` validates base64 of any size, without checking that its length is a multiple of 4.
+
+Code that calls `JSV.Helpers.RegexExt.bounded_match?/2` must now compile its regex with `JSV.Helpers.RegexExt.compile_bounded_regex/1` and pass the `{regex, depth_limit}` tuple it returns, instead of a `%Regex{}`.
+
+**`regex` format.** Values over 8192 bytes are now invalid for the `regex` format. Large values took hundreds of milliseconds to process. Everyone who validates untrusted data with `formats: true` should upgrade. The `%Regex{}` returned with `cast_formats: true` runs with the default PCRE2 limits: to match it against untrusted strings, compile the original string with `compile_bounded_regex/1` and use `bounded_match?/2`.
+
+
+### 🚀 Features
+
+- [**breaking**] Skip module lookup for atoms under schema value keywords
+- [**breaking**] Support ECMA-262 regex escapes and classes, refuse unsafe PCRE constructs
+
+### 🐛 Bug Fixes
+
+- Ignore identifiers under data keywords in schema resolver
+- [**breaking**] Bound the memory of regex matching with a per-pattern depth limit
+
+### 📚 Documentation
+
+- Document regex match limits and the regex format cap
+
+### 🧪 Testing
+
+- Setup test excuses
+
+### ⚙️ Miscellaneous Tasks
+
+- Do not run credo on generated tests
+- Skip formatter on generated tests
+
+### 🛡️ Security
+
+- [**breaking**] Reject strings over 8KB in 'regex' string format validation
+
 ## [0.28.3] - 2026-12-03
 
 **`regex` format.** The `regex` format now compiles values like `pattern` does, so it accepts ECMA-262 escapes such as `\p{Letter}`. With `cast_formats: true`, the returned `Regex` is compiled with the `u` option, and on OTP 28 or later its source starts with `(?aD)(?aW)`. For example, `"[a-z]+"` was cast to `~r/[a-z]+/` and is now cast to `~r/(?aD)(?aW)[a-z]+/u`. Matching with the cast regex follows ECMA-262: `.` matches a Unicode character instead of a byte, and on OTP 28 or later `\d`, `\w` and `\b` match ASCII characters only. Code that reads `Regex.source/1` or relies on Unicode `\d` and `\w` in the cast regex may need an update.
-
 
 ### 🐛 Bug Fixes
 
