@@ -139,7 +139,9 @@ The listing below describe values returned when that option is enabled.
 * **output**: `Regex.compile!("(?aD)(?aW)[a-zA-Z0-9]", [:unicode, :ucp, :dollar_endonly])`
 * The format is implemented with the native `Regex` module.
 * Compiled with `JSV.Helpers.RegexExt.compile_ecma_regex/1`, the same ECMA-262 translation used by `pattern` and `patternProperties` (for example `\p{Letter}` or `\u00E9`). The patterns that `JSV.Helpers.RegexExt` refuses are invalid for this format.
+* Values over 8192 bytes are invalid for this format.
 * The cast `Regex` is compiled from the translated source with the `[:unicode, :ucp, :dollar_endonly]` options. On OTP 28+ its source is also prefixed with `(?aD)(?aW)` so `\d`, `\w` and `\b` stay ASCII-only.
+* The cast `Regex` runs with the default PCRE2 limits of `Regex.match?/2` and `Regex.run/3`. To match it against untrusted subjects, compile the original string with `JSV.Helpers.RegexExt.compile_bounded_regex/1` and run it with `JSV.Helpers.RegexExt.bounded_match?/2`, which bound its backtracking and memory.
 
 ### relative-json-pointer
 

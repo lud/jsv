@@ -46,9 +46,31 @@ defmodule JSV.Helpers.RegexExt do
 
   ### Matching
 
-  `bounded_match?/2` runs a compiled regex with a backtracking budget
-  proportional to the subject size, which protects validation from patterns that
-  backtrack catastrophically on crafted data.
+  `bounded_match?/2` runs a regex compiled with `compile_bounded_regex/1` under
+  two limits, which protect validation from patterns that run away on crafted
+  data:
+
+  * A backtracking budget proportional to the subject size. It stops patterns
+    that backtrack catastrophically, such as `^(a+)+$`.
+  * A memory budget of 64 MiB per match. PCRE2 keeps a backtracking frame for
+    each level of depth, and a frame grows with the number of capturing groups,
+    so `compile_bounded_regex/1` turns the budget into a depth limit for each
+    pattern.
+
+  When a match exhausts either limit, the engine could not tell whether the
+  subject matches. `bounded_match?/2` then throws
+  `{JSV.Helpers.RegexExt, :budget_exhausted}`, and the `pattern` and
+  `patternProperties` keywords report an `:indeterminate_pattern` validation
+  error.
+
+  A pattern that keeps a backtracking point for each repetition of a group uses
+  one level of depth per repetition, so long subjects reach the limit. For
+  instance, `^([a-z]+,)*[a-z]+$` is indeterminate on subjects over about 280 KB,
+  and `^(a|b)*$` on subjects over about 70 KB. A repeated character class such
+  as `^[ab]*$` matches subjects of any size.
+
+  The memory budget applies to each match: account for it in the number of
+  validations your application runs at once.
   """
 
   @doc ~S"""
@@ -115,7 +137,9 @@ defmodule JSV.Helpers.RegexExt do
 
   Returns `{:error, reason}` for a pattern JSV refuses (see "Refused patterns" in
   the module documentation), with the refusal message as `reason`. For a pattern
-  PCRE2 rejects, `reason` is the error returned by `Regex.compile/2`.
+  PCRE2 rejects, `reason` is the error returned by `Regex.compile/2`. Its offset
+  counts bytes in the compiled source, which is the translated pattern preceded
+  on OTP 28+ by the 10-byte `(?aD)(?aW)` prefix.
 
       iex> JSV.Helpers.RegexExt.compile_ecma_regex("(*UCP)\\d")
       {:error, "unsupported regular expression: PCRE2 verbs and pattern options are not supported"}
@@ -132,6 +156,20 @@ defmodule JSV.Helpers.RegexExt do
 
   @memory_budget 64 * 1024 * 1024
 
+  @doc ~S"""
+  Compiles an ECMA-262 regular expression like `compile_ecma_regex/1`, and
+  returns it with the depth limit that `bounded_match?/2` applies to it.
+
+  The depth limit depends on the number of capturing groups in the pattern, so
+  that a match stays within the memory budget described in "Matching" in the
+  module documentation.
+
+      iex> {:ok, {regex, depth_limit}} = JSV.Helpers.RegexExt.compile_bounded_regex("^(a|b)+$")
+      iex> {Regex.match?(regex, "abba"), depth_limit}
+      {true, 139810}
+
+  Returns the same errors as `compile_ecma_regex/1`.
+  """
   @spec compile_bounded_regex(binary) :: {:ok, {Regex.t(), pos_integer}} | {:error, term}
   def compile_bounded_regex(ecma_regex) when is_binary(ecma_regex) do
     {translated, groups} = translate_counting_groups(ecma_regex)
@@ -152,15 +190,24 @@ defmodule JSV.Helpers.RegexExt do
   @match_limit_per_byte 50
   @max_match_limit 10_000_000
 
-  @doc """
-  Returns whether `regex` matches `subject`, like `Regex.match?/2`, but with a
-  backtracking budget proportional to the subject size.
+  @doc ~S"""
+  Returns whether a regex compiled with `compile_bounded_regex/1` matches
+  `subject`, like `Regex.match?/2`, within the limits described in "Matching" in
+  the module documentation.
 
-  Schema-supplied `pattern` and `patternProperties` regexes can require
-  catastrophic backtracking on crafted data. This function bounds the match
-  cost linearly in `byte_size(subject)`. When a match exhausts the budget, the
-  engine could not determine whether the subject matches, and
-  `{JSV.Helpers.RegexExt, :budget_exhausted}` is thrown.
+  `compiled` is the `{regex, depth_limit}` tuple that `compile_bounded_regex/1`
+  returns.
+
+      iex> {:ok, compiled} = JSV.Helpers.RegexExt.compile_bounded_regex("^[a-z]+-\\d+$")
+      iex> JSV.Helpers.RegexExt.bounded_match?(compiled, "abc-123")
+      true
+
+  Throws `{JSV.Helpers.RegexExt, :budget_exhausted}` when the match exhausts
+  either limit: the engine could not tell whether the subject matches.
+
+      iex> {:ok, compiled} = JSV.Helpers.RegexExt.compile_bounded_regex("^(a+)+$")
+      iex> catch_throw(JSV.Helpers.RegexExt.bounded_match?(compiled, String.duplicate("a", 3000) <> "!"))
+      {JSV.Helpers.RegexExt, :budget_exhausted}
   """
   @spec bounded_match?({Regex.t(), pos_integer}, binary) :: boolean
   def bounded_match?({%Regex{re_pattern: re_pattern}, depth_limit}, subject) when is_binary(subject) do
