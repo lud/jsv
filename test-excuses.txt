@@ -54,7 +54,7 @@ lib/jsv/error_formatter.ex:290 d612298323a2 Baseline: uncovered before excuse wa
 lib/jsv/error_formatter.ex:323-376 2c32ff0b5454 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/error_formatter.ex:441 dcba8306447e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/error_formatter.ex:467 c02da998d272 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/format_validator/default.ex:134 5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/format_validator/default.ex:139 5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/format_validator/default/optional.ex:7-8 b422dda81370 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/format_validator/default/optional/hostname.ex:33 65ddf26c6b7a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/format_validator/default/optional/hostname.ex:39-45 5c489b196ceb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

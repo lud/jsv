@@ -1085,4 +1085,52 @@ defmodule JSV.FormatValidationTest do
       assert {:ok, ~S"^\u0041$"} = JSV.validate(~S"^\u0041$", root)
     end
   end
+
+  describe "validating the regex format with formats: true" do
+    test "a valid regex of exactly 8192 bytes is valid" do
+      regex = String.duplicate("a", 8192)
+      assert {:ok, ^regex} = JSV.validate(regex, regex_format_root())
+    end
+
+    test "a valid regex of 8193 bytes is a format error saying the regex is too long" do
+      regex = String.duplicate("a", 8193)
+      assert {:ok, %Regex{}} = JSV.Helpers.RegexExt.compile_ecma_regex(regex)
+
+      assert {:error, %ValidationError{} = err} = JSV.validate(regex, regex_format_root())
+      assert %{details: [%{errors: [%{kind: :format, message: message}]}]} = JSV.normalize_error(err)
+      assert message =~ "too long"
+    end
+
+    test "the size is counted in bytes, not characters" do
+      regex = String.duplicate("é", 4097)
+      assert 8194 == byte_size(regex)
+      assert 4097 == String.length(regex)
+
+      assert {:error, %ValidationError{} = err} = JSV.validate(regex, regex_format_root())
+      assert %{details: [%{errors: [%{kind: :format}]}]} = JSV.normalize_error(err)
+    end
+
+    test "a 1 MB regex is a format error returned in under 100 ms" do
+      regex = String.duplicate(~S"\S", 500_000)
+      root = regex_format_root()
+
+      {micros, result} = :timer.tc(fn -> JSV.validate(regex, root) end)
+
+      assert {:error, %ValidationError{} = err} = result
+      assert %{details: [%{errors: [%{kind: :format}]}]} = JSV.normalize_error(err)
+      assert micros < 100_000
+    end
+  end
+
+  describe "building a pattern" do
+    test "a pattern of 9000 bytes builds and validates the same string" do
+      pattern = String.duplicate("a", 9000)
+      assert {:ok, root} = JSV.build(%{"pattern" => pattern})
+      assert {:ok, ^pattern} = JSV.validate(pattern, root)
+    end
+  end
+
+  defp regex_format_root do
+    JSV.build!(%{"format" => "regex"}, formats: true)
+  end
 end

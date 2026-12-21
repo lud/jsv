@@ -14,6 +14,7 @@ defmodule JSV.FormatValidator.Default do
   @behaviour JSV.FormatValidator
 
   @supports_duration Code.ensure_loaded?(Duration)
+  @max_regex_bytes 8192
 
   @formats [
              "ipv4",
@@ -125,6 +126,10 @@ defmodule JSV.FormatValidator.Default do
 
   def validate_cast("uuid", data) do
     Optional.UUID.parse_uuid(data)
+  end
+
+  def validate_cast("regex", data) when byte_size(data) > @max_regex_bytes do
+    {:error, "regex is too long (more than #{@max_regex_bytes} bytes)"}
   end
 
   def validate_cast("regex", data) do
