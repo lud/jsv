@@ -64,6 +64,21 @@ defmodule JSV.ResolverTest do
     end
   end
 
+  describe "meta schema selection" do
+    test "default_meta/0 is the meta schema used when :default_meta is not set" do
+      schema = %{"type" => "integer"}
+      assert JSV.build!(schema) == JSV.build!(schema, default_meta: JSV.default_meta())
+    end
+
+    test "resolver_chain/1 adds only the default resolvers that are missing" do
+      assert [{SomeResolver, []}, {JSV.Resolver.Internal, []}, {JSV.Resolver.Embedded, []}] =
+               JSV.resolver_chain([SomeResolver, JSV.Resolver.Internal])
+
+      assert [{JSV.Resolver.Internal, []}, {JSV.Resolver.Embedded, []}] =
+               JSV.resolver_chain([JSV.Resolver.Internal, JSV.Resolver.Embedded])
+    end
+  end
+
   describe "fragments are removed when resolver is called" do
     test "in meta schema" do
       # adding a fragment here should not have any effect

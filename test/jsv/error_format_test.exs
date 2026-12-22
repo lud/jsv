@@ -933,4 +933,13 @@ defmodule JSV.ErrorFormatTest do
            } =
              JSV.normalize_error(err, keys: :atoms)
   end
+
+  test "normalize_error/2 accepts the error list or the validation context" do
+    root = JSV.build!(%{"type" => "integer"})
+    {:error, %JSV.ValidationError{errors: errors} = err} = JSV.validate("x", root)
+    {:error, vctx} = JSV.validation_entrypoint(root, "x", %{cast: false, cast_formats: false})
+
+    assert JSV.normalize_error(errors) == JSV.normalize_error(err)
+    assert JSV.normalize_error(vctx) == JSV.normalize_error(err)
+  end
 end

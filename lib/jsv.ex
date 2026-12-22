@@ -548,10 +548,8 @@ defmodule JSV do
       |> OptsValidator.validate(@default_validation_options, &validate_validation_opts/2)
       |> Map.put(:feature_errors, false)
 
-    case validation_entrypoint(root, data, opts) do
-      {:ok, _, _} -> true
-      {:error, _} -> false
-    end
+    {:ok, _, _} = validation_entrypoint(root, data, opts)
+    true
   catch
     :throw, {Validator, :fail_fast} -> false
     :throw, {JSV, :indeterminate_result, _} -> false

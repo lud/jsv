@@ -5,25 +5,20 @@ report = "cover/lcov.info"
 coverage_command = "flock . mix coveralls.lcov"
 +++
 
-lib/jsv.ex:318 f3932d4c2713 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:351-355 b1c52447be5e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:418 392511277716 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:430-431 0ff370253aed Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:553 ae1af5b77baa Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:564-575 9b8fc2832eba Only called for the error message of ordered encoding on OTP before 27.1, and the tests run on a later OTP
-lib/jsv.ex:1131 0893bc6cc4db Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1148 375fe2d01f3d Guard of the defcast macros, expanded when lib compiles, before coverage starts
-lib/jsv.ex:1369-1374 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib compiles, before coverage starts
-lib/jsv.ex:1386-1391 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
-lib/jsv.ex:1416-1423 acb3ad7e1962 Generates the defcast helpers of defcast_module(:skip), used only by JSV.Cast, which compiles before coverage starts
-lib/jsv.ex:1490-1492 6a2ee6b8e98c Before-compile hook of defcast_module, used only by JSV.Cast, which compiles before coverage starts
-lib/jsv.ex:1528 72bd58ceb71e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1539 81d5f859458d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1552 f354e5e85fba Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1559 a2265fcf97d8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1575 02009c6ca7b2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1582 6776ea4354e1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1594 b56b95900a59 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv.ex:562-573 9b8fc2832eba Only called for the error message of ordered encoding on OTP before 27.1, and the tests run on a later OTP
+lib/jsv.ex:1129 0893bc6cc4db Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv.ex:1146 375fe2d01f3d Guard of the defcast macros, expanded when lib compiles, before coverage starts
+lib/jsv.ex:1367-1372 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib compiles, before coverage starts
+lib/jsv.ex:1384-1389 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
+lib/jsv.ex:1414-1421 acb3ad7e1962 Generates the defcast helpers of defcast_module(:skip), used only by JSV.Cast, which compiles before coverage starts
+lib/jsv.ex:1488-1490 6a2ee6b8e98c Before-compile hook of defcast_module, used only by JSV.Cast, which compiles before coverage starts
+lib/jsv.ex:1526 72bd58ceb71e Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1537 81d5f859458d Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1550 f354e5e85fba Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1557 a2265fcf97d8 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1573 02009c6ca7b2 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1580 6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1592 b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/builder.ex:82-117 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
 lib/jsv/builder.ex:369 cad984a2ba43 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/builder.ex:382-384 e4e9ba591376 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -44,9 +39,9 @@ lib/jsv/codec/native_codec.ex:83 619f05b11f04 Baseline: uncovered before excuse 
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/error_formatter.ex:164 a82c58c2603a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:172 30431b113c06 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:188-192 2237baa8bacc Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/error_formatter.ex:164 a82c58c2603a Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv/error_formatter.ex:172 30431b113c06 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv/error_formatter.ex:188-192 2237baa8bacc Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/error_formatter.ex:223 5cff35d7d833 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/error_formatter.ex:249-253 1f78e2dc8e6f Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/error_formatter.ex:290 d612298323a2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -60,7 +55,7 @@ lib/jsv/format_validator/default/optional/hostname.ex:39-45 5c489b196ceb Baselin
 lib/jsv/format_validator/default/optional/hostname.ex:62-67 488263a15d4b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/format_validator/default/optional/uuid.ex:5 bc4f49cf8720 Guard expanded when lib compiles, before coverage starts
 lib/jsv/helpers/enum_ext.ex:15 fa14eb78938b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/helpers/opts_validator.ex:78 341e7bbe5bd1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/helpers/opts_validator.ex:78 341e7bbe5bd1 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/helpers/traverse.ex:116 7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/helpers/traverse.ex:137 fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/ref.ex:32 9e34548b0286 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -164,4 +159,4 @@ lib/jsv/vocabulary/v7/content.ex:14 18b0a3163254 Baseline: uncovered before excu
 lib/jsv/vocabulary/v7/content.ex:24 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
 lib/jsv/vocabulary/v7/core.ex:39 be2c50a1c9e6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v7/meta_data.ex:21 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/warnings.ex:42 b36f4742e630 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/warnings.ex:42 b36f4742e630 Accepts an explicit nil :stacktrace option, which behaves like the option left out; not worth a test
