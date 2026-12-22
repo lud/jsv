@@ -88,6 +88,10 @@ if Code.ensure_loaded?(JSON) do
         :json.format_key_value_list_checked(oo.values, encode, state)
       end
 
+      defp json_formatter(%_{} = struct, _encode, _state) do
+        JSON.encode_to_iodata!(struct)
+      end
+
       defp json_formatter(other, encode, state) do
         :json.format_value(other, encode, state)
       end

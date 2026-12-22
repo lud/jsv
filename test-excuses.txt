@@ -30,12 +30,6 @@ lib/jsv/cast.ex:74 b33e56efa3fe Baseline: uncovered before excuse was set up, to
 lib/jsv/cast.ex:126 f01d1a6d4da9 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/cast.ex:128 914cfaccd1c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/cast.ex:132 c9f10cf2bcf2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec.ex:27-46 486bfecdcd09 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec.ex:71-77 7b71ec72efc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec.ex:106-112 eb7a9bf35707 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec/jason_codec.ex:51 d35a5dffe790 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec/native_codec.ex:18-26 da2d6da2e468 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/codec/native_codec.ex:83 619f05b11f04 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
