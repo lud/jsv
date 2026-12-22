@@ -36,12 +36,9 @@ lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backwar
 lib/jsv/error_formatter.ex:164 a82c58c2603a Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/error_formatter.ex:172 30431b113c06 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/error_formatter.ex:188-192 2237baa8bacc Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/error_formatter.ex:223 5cff35d7d833 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:249-253 1f78e2dc8e6f Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:290 d612298323a2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:323-376 2c32ff0b5454 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:441 dcba8306447e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/error_formatter.ex:467 c02da998d272 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/error_formatter.ex:249-253 0c271b38bf70 Raises on an invalid annotation returned by a vocabulary format_error, a vocabulary mistake that is not worth a test
+lib/jsv/error_formatter.ex:291 d612298323a2 Deprecated function, kept for backward compatibility until its removal
+lib/jsv/error_formatter.ex:330-355 8c5ccd34b9f8 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/format_validator/default.ex:139 5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/format_validator/default/optional.ex:7-8 b422dda81370 Called only in the @formats attribute of JSV.FormatValidator.Default, evaluated when lib compiles, before coverage starts
 lib/jsv/format_validator/default/optional/hostname.ex:33 65ddf26c6b7a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -145,7 +142,6 @@ lib/jsv/vocabulary/v202012/core.ex:104 8fe561f51344 Baseline: uncovered before e
 lib/jsv/vocabulary/v202012/format.ex:101 61b9d626b6ac Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/meta_data.ex:18-19 2395fa9c5855 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/meta_data.ex:32 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v202012/unevaluated.ex:81 27a314ac19e2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/validation.ex:52 d28cebc6859a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/validation.ex:376 4bcb2ff0c203 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/validation.ex:453 6c85b12af33d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

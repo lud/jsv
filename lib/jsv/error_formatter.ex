@@ -247,10 +247,11 @@ defmodule JSV.ErrorFormatter do
 
       other when formatter != nil ->
         raise ArgumentError,
-              "invalid annotation returned by #{inspect(formatter)}, expected #{inspect(Error)} struct or raw annotation, got: #{other}"
+              "invalid annotation returned by #{inspect(formatter)}, expected #{inspect(Error)} struct or raw annotation, got: #{inspect(other)}"
 
       other ->
-        raise ArgumentError, "invalid annotation, expected #{inspect(Error)} struct or raw annotation, got: #{other}"
+        raise ArgumentError,
+              "invalid annotation, expected #{inspect(Error)} struct or raw annotation, got: #{inspect(other)}"
     end)
     |> Enum.map(fn
       {{data_path, eval_path, schema_path}, errors} -> error_annot(data_path, eval_path, schema_path, errors, opts)
@@ -464,7 +465,6 @@ defmodule JSV.ErrorFormatter do
       {tag, index} when is_integer(index) -> [Atom.to_string(tag), ?/, Integer.to_string(index)]
       {_, :"$ref", _} -> "$ref"
       {_, :"$dynamicRef", _} -> "$dynamicRef"
-      other -> raise "invalid eval path segment: #{inspect(other)}"
     end
   end
 end

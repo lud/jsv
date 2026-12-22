@@ -202,5 +202,94 @@ defmodule JSV.CustomVocabulariesTest do
 
       assert_raise RuntimeError, ~r/invalid format_error value for key :ctx/, fn -> JSV.normalize_error(err) end
     end
+
+    test "an error keeps no details when min_error_level drops all of them" do
+      custom = mock_for(JSV.Vocabulary)
+      root = build_with_type_vocabulary(custom, %{anyOf: [%{type: :integer}]})
+
+      stub(custom, :validate, fn data, [type: _], vctx ->
+        {:error, Validator.__with_error__(custom, vctx, :type, data, [])}
+      end)
+
+      stub(custom, :format_error, fn :type, _, _ -> %{message: "low level", level: 1} end)
+
+      assert {:error, err} = JSV.validate("nope", root)
+
+      assert %{details: [%{errors: [%{kind: :anyOf, details: [_ | _]}]}]} = JSV.normalize_error(err)
+
+      assert %{details: [%{errors: [%{kind: :anyOf} = any_of]}]} = JSV.normalize_error(err, min_error_level: 5)
+      refute Map.has_key?(any_of, :details)
+    end
+
+    test "unknown keys returned by format_error are ignored with a warning" do
+      custom = mock_for(JSV.Vocabulary)
+      root = build_with_type_vocabulary(custom, %{type: :integer})
+
+      stub(custom, :validate, fn data, [type: _], vctx ->
+        {:error, Validator.__with_error__(custom, vctx, :type, data, [])}
+      end)
+
+      stub(custom, :format_error, fn :type, _, _ -> %{message: "with unknown key", unknown_key: 1} end)
+
+      assert {:error, err} = JSV.validate("nope", root)
+
+      warning =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert %{details: [%{errors: [%{message: "with unknown key"} = error]}]} = JSV.normalize_error(err)
+          refute Map.has_key?(error, :unknown_key)
+        end)
+
+      assert warning =~ ":unknown_key"
+    end
+
+    test "can return valid annotations of subschemas" do
+      custom =
+        JSV.Vocabulary
+        |> mock_for()
+        |> stub(:priority, fn -> 50 end)
+        |> stub(:init_validators, fn [] -> [] end)
+        |> stub(:handle_keyword, fn
+          {"x-sub", raw}, acc, builder, _ -> JSV.Vocabulary.take_sub(:"x-sub", raw, acc, builder)
+          _, _, _, _ -> :ignore
+        end)
+        |> stub(:finalize_validators, fn
+          [] -> :ignore
+          acc -> acc
+        end)
+
+      root =
+        JSV.build!(%{"$schema": "https://json-schema.org/draft/2020-12/schema", "x-sub": %{type: :string}},
+          vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/validation" => {custom, []}}
+        )
+
+      stub(custom, :validate, fn data, [{:"x-sub", sub}], vctx ->
+        {:error, Validator.__with_error__(custom, vctx, :sub, data, annot: JSV.ErrorFormatter.valid_annot(sub, vctx))}
+      end)
+
+      stub(custom, :format_error, fn :sub, %{annot: annot}, _ -> %{message: "sub was valid", annots: [annot]} end)
+
+      assert {:error, err} = JSV.validate("nope", root)
+
+      assert %{details: [%{errors: [%{details: [%{valid: true, schemaLocation: "#/x-sub"}]}]}]} =
+               JSV.normalize_error(err)
+    end
+  end
+
+  defp build_with_type_vocabulary(custom, schema) do
+    custom
+    |> stub(:priority, fn -> 50 end)
+    |> stub(:init_validators, fn [] -> [] end)
+    |> stub(:handle_keyword, fn
+      {"type", type}, acc, builder, _ -> {[{:type, type} | acc], builder}
+      _, _, _, _ -> :ignore
+    end)
+    |> stub(:finalize_validators, fn
+      [] -> :ignore
+      acc -> acc
+    end)
+
+    JSV.build!(Map.put(schema, :"$schema", "https://json-schema.org/draft/2020-12/schema"),
+      vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/validation" => {custom, []}}
+    )
   end
 end
