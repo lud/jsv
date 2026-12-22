@@ -101,10 +101,6 @@ defmodule JSV.Vocabulary.V202012.Core do
     end
   end
 
-  defp find_local_dynamic_anchor(raw_schema, anchor) when is_boolean(raw_schema) do
-    {:error, {:no_such_dynamic_anchor, anchor}}
-  end
-
   defp do_find_local_dynamic_anchor(%{"$id" => _}, _anchor) do
     :error
   end
