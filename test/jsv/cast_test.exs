@@ -102,6 +102,13 @@ defmodule JSV.CastTest do
         JSV.validate("hello", root)
       end
     end
+
+    test "cast disabled at build time leaves data unchanged" do
+      schema = %{"jsv-cast" => [to_string(JSV.Cast), "string_to_atom"]}
+
+      root = JSV.build!(schema, atoms: false)
+      assert {:ok, "foo"} = JSV.validate("foo", root)
+    end
   end
 
   describe "using x-jsv-cast with a manual __jsv__ callback" do
@@ -253,6 +260,72 @@ defmodule JSV.CastTest do
                    fn ->
                      JSV.validate("hello", root)
                    end
+    end
+
+    test "function clause errors from the caster itself are returned as cast errors" do
+      defmodule XCasterWithoutMatchingClause do
+        def __jsv__({:cast, ["some_tag" | _], _raw_schema}, builder) do
+          {{__MODULE__, :do_cast, 1}, builder}
+        end
+
+        def do_cast("hello") do
+          {:ok, :hello}
+        end
+      end
+
+      schema = %{
+        type: :string,
+        "x-jsv-cast": [[to_string(XCasterWithoutMatchingClause), "some_tag"]]
+      }
+
+      root = JSV.build!(schema)
+
+      assert {:error, validation_error} = JSV.validate("goodbye", root)
+
+      assert %{valid: false, details: [%{errors: [%{kind: :cast}], valid: false}]} =
+               JSV.normalize_error(validation_error, keys: :atoms)
+    end
+
+    test "errors from a module without format_error/3 are formatted as cast errors" do
+      defmodule XReturnsErrorWithoutFormatter do
+        def __jsv__({:cast, ["some_tag" | _], _raw_schema}, builder) do
+          {{__MODULE__, :do_cast, 1}, builder}
+        end
+
+        def do_cast(_data) do
+          {:error, :nope}
+        end
+      end
+
+      schema = %{"x-jsv-cast": [[to_string(XReturnsErrorWithoutFormatter), "some_tag"]]}
+
+      root = JSV.build!(schema)
+
+      assert {:error, validation_error} = JSV.validate("hello", root)
+
+      assert %{valid: false, details: [%{errors: [%{kind: :cast}], valid: false}]} =
+               JSV.normalize_error(validation_error, keys: :atoms)
+    end
+
+    test "cast structs from validation errors can be inspected" do
+      defmodule XFailsWithArgs do
+        def __jsv__({:cast, ["some_tag" | _], _raw_schema}, builder) do
+          {{__MODULE__, :do_cast, 2, [:some_arg]}, builder}
+        end
+
+        def do_cast(_data, _args) do
+          {:error, :nope}
+        end
+      end
+
+      schema = %{"x-jsv-cast": [[to_string(XFailsWithArgs), "some_tag"]]}
+
+      root = JSV.build!(schema)
+
+      assert {:error, %JSV.ValidationError{errors: [%JSV.Validator.Error{args: args}]}} = JSV.validate("hello", root)
+
+      assert "#JSV.Vocabulary.Cast<[&JSV.CastTest.XFailsWithArgs.do_cast/2, :some_arg]>" ==
+               inspect(Keyword.fetch!(args, :cast))
     end
   end
 
@@ -827,6 +900,9 @@ defmodule JSV.CastTest do
                  }
                ]
              } = JSV.normalize_error(validation_error, keys: :atoms)
+
+      assert %JSV.ValidationError{errors: [%JSV.Validator.Error{args: args}]} = validation_error
+      assert Exception.message(Keyword.fetch!(args, :reason)) =~ ":not_a_tuple"
     end
 
     test "[[]] is a build error - empty caster has no module" do
@@ -1009,6 +1085,16 @@ defmodule JSV.CastTest do
       schema = Helpers.string_enum_to_atom([:foo, :bar])
       assert :foo = JSV.validate!("foo", JSV.build!(schema, atoms: true))
       assert "foo" = JSV.validate!("foo", JSV.build!(schema, atoms: false))
+    end
+
+    test "aprops without properties leaves keys unchanged" do
+      root = JSV.build!(%{"x-jsv-cast" => "aprops"}, atoms: true)
+      assert {:ok, %{"foo" => 1}} = JSV.validate(%{"foo" => 1}, root)
+    end
+
+    test "string_to_atom_or_nil rejects data that is neither a string nor null" do
+      root = JSV.build!(%{"x-jsv-cast" => "string_to_atom_or_nil"}, atoms: true)
+      assert {:error, _} = JSV.validate(123, root)
     end
 
     test "string_enum_to_atom_or_nil disabled with atoms: false" do

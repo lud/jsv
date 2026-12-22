@@ -25,11 +25,7 @@ lib/jsv/builder.ex:382-384 e4e9ba591376 Baseline: uncovered before excuse was se
 lib/jsv/builder.ex:468 dc8a936a33c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/builder.ex:482 03f4cda47edb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/builder.ex:525 f7b8006efe52 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/cast.ex:42 b6aba83e657f Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/cast.ex:74 b33e56efa3fe Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/cast.ex:126 f01d1a6d4da9 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/cast.ex:128 914cfaccd1c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/cast.ex:132 c9f10cf2bcf2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
@@ -125,17 +121,12 @@ lib/jsv/vocabulary.ex:241-309 b3981446e4e5 Macros used only by lib vocabularies,
 lib/jsv/vocabulary.ex:365 aeef537c9aa8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary.ex:381 571c8dcfc7c7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary.ex:395 e34b262b64b6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/cast.ex:34-36 fc4ba3f48be8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/cast.ex:58 3c492b61e4bf Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/cast.ex:106-109 9e1b343d8c25 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/vocabulary/cast.ex:106-109 9e1b343d8c25 Raises when a custom __jsv__/2 returns an unexported handler with an explicit arity, a vocabulary author mistake that is not worth a test
 lib/jsv/vocabulary/cast.ex:214 2583c0f36612 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/cast.ex:219-220 604369508252 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/cast.ex:227 2583c0f36612 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/cast.ex:232-233 604369508252 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/cast.ex:273 62f416b02849 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/cast.ex:309-311 f8f8e841993b Debugging helper, called only when its call in call_cast_rescue/4 is uncommented during a debugging session
-lib/jsv/vocabulary/cast.ex:329-334 cd2a725642ac Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/cast.ex:349-350 d86ffe0d48ba Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/applicator.ex:26 eb21a17011b7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/content.ex:29 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
 lib/jsv/vocabulary/v202012/core.ex:104 8fe561f51344 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

@@ -473,6 +473,10 @@ defmodule JSV.Schema.HelpersTest do
       assert_valid root, "1e5"
       assert_valid root, "1.0e-3"
 
+      too_large_for_float = "1" <> String.duplicate("0", 400)
+      assert {:ok, int} = JSV.validate(too_large_for_float, root)
+      assert is_integer(int)
+
       assert_invalid root, "one"
       assert_invalid root, "1a"
       assert_invalid root, ""
