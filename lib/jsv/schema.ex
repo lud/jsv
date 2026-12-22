@@ -945,6 +945,10 @@ defmodule JSV.Schema do
   @doc """
   Returns whether the given atom is a module with a `json_schema/0` exported
   function.
+
+  A module with the `Elixir` prefix is loaded if needed, and awaited when called
+  during compilation. Any other atom is only recognized as a schema module if
+  that module is already loaded.
   """
   @spec schema_module?(atom) :: boolean
   def schema_module?(module) when module in @common_atom_values do
@@ -952,6 +956,22 @@ defmodule JSV.Schema do
   end
 
   def schema_module?(module) do
+    if elixir_alias?(module) do
+      compiled_schema_module?(module)
+    else
+      # An atom without the Elixir prefix is almost always a plain value. Trying
+      # to load it would call the single code server process for each value, and
+      # Code.ensure_compiled/1 would also block during compilation until every
+      # other file is compiled or waiting.
+      function_exported?(module, :json_schema, 0)
+    end
+  end
+
+  defp elixir_alias?(atom) do
+    match?("Elixir." <> _, Atom.to_string(atom))
+  end
+
+  defp compiled_schema_module?(module) do
     case Code.ensure_compiled(module) do
       {:error, _} ->
         false
