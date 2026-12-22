@@ -49,7 +49,7 @@ defmodule JSV.Vocabulary.V202012.Validation do
   end
 
   take_keyword :multipleOf, zero when zero in [0, 0.0, -0.0], _acc, builder, _ do
-    Builder.fail(builder, "mutipleOf zero is not allowed", :multipleOf)
+    Builder.fail(builder, "multipleOf zero is not allowed", :multipleOf)
   end
 
   with_decimal do
