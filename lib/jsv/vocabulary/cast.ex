@@ -1,8 +1,6 @@
 defmodule JSV.Vocabulary.Cast do
   alias JSV.Builder
   alias JSV.Helpers.StringExt
-  alias JSV.Validator
-  alias JSV.Validator.ValidationContext
 
   use JSV.Vocabulary,
     # Priority is meaningless here as this vocabulary is handled by the library
@@ -207,31 +205,17 @@ defmodule JSV.Vocabulary.Cast do
     end
   end
 
+  # Casts are not called from the validators list: the builder extracts this
+  # vocabulary from it and the validator calls it after a subschema returned
+  # :ok. So the context never has errors here. It is also never called with the
+  # `cast: false` option, as the validator then skips the cast stack entirely.
   @impl true
   def validate(data, %{"jsv-cast": call}, vctx) do
-    cond do
-      Validator.error?(vctx) ->
-        {:ok, data, vctx}
-
-      Map.fetch!(ValidationContext.config(vctx, :opts), :cast) ->
-        call_cast_rescue(:"jsv-cast", call, data, vctx)
-
-      :other ->
-        {:ok, data, vctx}
-    end
+    call_cast_rescue(:"jsv-cast", call, data, vctx)
   end
 
   def validate(data, %{"x-jsv-cast": casts}, vctx) do
-    cond do
-      Validator.error?(vctx) ->
-        {:ok, data, vctx}
-
-      Map.fetch!(ValidationContext.config(vctx, :opts), :cast) ->
-        call_casts(casts, data, vctx)
-
-      :other ->
-        {:ok, data, vctx}
-    end
+    call_casts(casts, data, vctx)
   end
 
   defp call_casts([cast | rest], data, vctx) do

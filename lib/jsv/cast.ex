@@ -123,7 +123,6 @@ defmodule JSV.Cast do
       {true, builder} ->
         mapping =
           case raw_schema do
-            %{properties: properties} when is_map(properties) -> atom_mapping(properties)
             %{"properties" => properties} when is_map(properties) -> atom_mapping(properties)
             _ -> nil
           end

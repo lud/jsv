@@ -695,7 +695,6 @@ defmodule JSV.Validator do
     cast_stack =
       case {vctx.cast_stack, sub.cast_stack} do
         {same, same} -> same
-        {{n, nil}, {_, nil}} -> {n, nil}
         {{n, nil}, {_, cast}} -> {n, cast}
       end
 

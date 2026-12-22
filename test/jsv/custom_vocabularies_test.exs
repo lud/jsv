@@ -44,6 +44,54 @@ defmodule JSV.CustomVocabulariesTest do
     end
   end
 
+  defmodule ReportErrorsVocabulary do
+    use JSV.Vocabulary, priority: 900
+
+    @impl true
+    def init_validators(_) do
+      []
+    end
+
+    @impl true
+    take_keyword :"x-report-errors", true, acc, builder, _ do
+      {[:report | acc], builder}
+    end
+
+    ignore_any_keyword()
+
+    @impl true
+    def finalize_validators(validators) do
+      validators
+    end
+
+    @impl true
+    def validate(data, [:report], vctx) do
+      send(self(), {:error?, Validator.error?(vctx)})
+      {:ok, data, vctx}
+    end
+
+    @impl true
+    def format_error(_, _, _) do
+      "unused"
+    end
+  end
+
+  describe "context errors" do
+    # Priority 900 runs after `type` validation
+    test "error?/1 tells whether the previous vocabularies added errors" do
+      root =
+        JSV.build!(%{"type" => "integer", "x-report-errors" => true},
+          vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/content" => ReportErrorsVocabulary}
+        )
+
+      assert {:ok, 1} = JSV.validate(1, root)
+      assert_received {:error?, false}
+
+      assert {:error, _} = JSV.validate("not an integer", root)
+      assert_received {:error?, true}
+    end
+  end
+
   describe "keywords with subschemas" do
     test "accept data rejected by a subschema with validate_detach/4, in both modes" do
       root =
