@@ -188,12 +188,6 @@ defmodule JSV.Resolver.Httpc do
             stream_body(request_id, url, timeout, max_body_size, [], 0)
         end
 
-      {:http, {^request_id, {{_, 200, _}, _headers, body}}} when byte_size(body) <= max_body_size ->
-        {:ok, body}
-
-      {:http, {^request_id, {{_, 200, _}, _headers, _body}}} ->
-        {:error, {:body_too_large, url}}
-
       {:http, {^request_id, {{_, status, _}, _headers, _body}}} ->
         {:error, {:http_status, status, url}}
 
