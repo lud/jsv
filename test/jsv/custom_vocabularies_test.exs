@@ -76,6 +76,50 @@ defmodule JSV.CustomVocabulariesTest do
     end
   end
 
+  defmodule OwnPriorityVocabulary do
+    use JSV.Vocabulary
+
+    @impl true
+    def priority do
+      1000
+    end
+
+    @impl true
+    def init_validators(_) do
+      []
+    end
+
+    @impl true
+    take_keyword :"x-const", value, acc, builder, _ do
+      {[{:"x-const", value} | acc], builder}
+    end
+
+    ignore_any_keyword()
+
+    @impl true
+    def finalize_validators([]) do
+      :ignore
+    end
+
+    def finalize_validators(validators) do
+      validators
+    end
+
+    @impl true
+    def validate(data, [{:"x-const", value}], vctx) do
+      if data == value do
+        {:ok, data, vctx}
+      else
+        {:error, Validator.with_error(vctx, :"x-const", data, [])}
+      end
+    end
+
+    @impl true
+    def format_error(:"x-const", _, _data) do
+      "value is not the constant"
+    end
+  end
+
   describe "context errors" do
     # Priority 900 runs after `type` validation
     test "error?/1 tells whether the previous vocabularies added errors" do
@@ -107,6 +151,47 @@ defmodule JSV.CustomVocabulariesTest do
 
       assert %{details: [%{errors: [%{kind: :reject, message: "value must not be valid against the x-reject schema"}]}]} =
                JSV.normalize_error(err, keys: :atoms)
+    end
+  end
+
+  describe "vocabulary declaration" do
+    test "a vocabulary can define its own priority/0 instead of the :priority option" do
+      root =
+        JSV.build!(%{"x-const" => 1},
+          vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/content" => OwnPriorityVocabulary}
+        )
+
+      assert {:ok, 1} = JSV.validate(1, root)
+      assert {:error, _} = JSV.validate(2, root)
+    end
+
+    test "an invalid :priority option fails the compilation" do
+      mod = env_mod()
+
+      assert_raise ArgumentError, fn ->
+        Code.compile_quoted(
+          quote do
+            defmodule unquote(mod) do
+              use JSV.Vocabulary, priority: "high"
+            end
+          end
+        )
+      end
+    end
+  end
+
+  describe "vocabulary options" do
+    test "a vocabulary given with options is enabled for the other vocabularies" do
+      root =
+        JSV.build!(
+          %{"$schema": "https://json-schema.org/draft/2020-12/schema", contains: %{type: :integer}, minContains: 2},
+          vocabularies: %{
+            "https://json-schema.org/draft/2020-12/vocab/validation" => {JSV.Vocabulary.V202012.Validation, []}
+          }
+        )
+
+      assert {:error, _} = JSV.validate([1, "a"], root)
+      assert {:ok, [1, 2]} = JSV.validate([1, 2], root)
     end
   end
 

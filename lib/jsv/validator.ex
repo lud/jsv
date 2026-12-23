@@ -252,7 +252,7 @@ defmodule JSV.Validator do
         do_reduce(rest, data, new_vctx, fun)
 
       other ->
-        raise "Invalid return from #{Exception.format_fa(fun, 3)}, expected {:ok, data, context} or {:error, term}, got: #{inspect(other)}"
+        raise "Invalid return from #{Exception.format_fa(fun, 3)}, expected {:ok, data, context} or {:error, context} with errors, got: #{inspect(other)}"
     end
   end
 
@@ -272,7 +272,7 @@ defmodule JSV.Validator do
         call_vocabulary(vocab, data, new_vctx)
 
       other ->
-        raise "Invalid return from #{Exception.format_mfa(mod, :validate, 3)}, expected {:ok, data, context} or {:error, term}, got: #{inspect(other)}"
+        raise "Invalid return from #{Exception.format_mfa(mod, :validate, 3)}, expected {:ok, data, context} or {:error, context} with errors, got: #{inspect(other)}"
     end
   end
 

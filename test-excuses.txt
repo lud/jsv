@@ -20,8 +20,7 @@ lib/jsv.ex:1577 02009c6ca7b2 Raises on an invalid option, a caller mistake that 
 lib/jsv.ex:1584 6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv.ex:1596 b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/builder.ex:69-104 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/builder.ex:455 dc8a936a33c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/builder.ex:469 03f4cda47edb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/builder.ex:455 dc8a936a33c8 Fails the build when a vocabulary handle_keyword/4 returns an invalid value, a vocabulary author mistake that is not worth a test
 lib/jsv/cast.ex:53 fcc0db3e3835 Float.parse/1 raises on overflow only before Elixir 1.20, and coverage runs on a later Elixir
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
@@ -50,7 +49,7 @@ lib/jsv/resolver.ex:150 b97435f81cf6 Baseline: uncovered before excuse was set u
 lib/jsv/resolver.ex:445 fa7464c9d0f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver.ex:473 057d0bfcdba6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver.ex:502 e1b7d87456af Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:530 8ef4cca8a25a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/resolver.ex:530 8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
 lib/jsv/resolver.ex:547 63e7e48d7020 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver.ex:568 b97435f81cf6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver.ex:617 2e0308793b9e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
@@ -99,8 +98,8 @@ lib/jsv/struct_support.ex:198 c8f93fab8960 Baseline: uncovered before excuse was
 lib/jsv/struct_support.ex:274 2fe7736a75f8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/struct_support.ex:310 a8a233a150f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/validator.ex:241 f555a6ddfcc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:255 d5f7d2be2e6b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:275 30dff14e229c Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/validator.ex:255 5df4bd59d56a Raises when the function given to Validator.reduce/4 returns an invalid value, a vocabulary author mistake that is not worth a test
+lib/jsv/validator.ex:275 c10d8b9bb18c Raises when a vocabulary validate/3 returns an invalid value, a vocabulary author mistake that is not worth a test
 lib/jsv/validator.ex:365 934cc8c9318f Deprecated function, kept for backward compatibility until its removal
 lib/jsv/validator.ex:400 f2a29c18bf79 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/validator.ex:419 5ae1c8a96c52 Deprecated function, kept for backward compatibility until its removal
@@ -109,7 +108,6 @@ lib/jsv/validator.ex:733 97dfcfa45278 Baseline: uncovered before excuse was set 
 lib/jsv/validator.ex:806 7b9a4b2d1348 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
 lib/jsv/validator.ex:819 79d879c651f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary.ex:108-113 5d64378e81f3 Priority :internal is used only by lib vocabularies, which compile before coverage starts
-lib/jsv/vocabulary.ex:115-119 c24107b3e741 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary.ex:134 d34c7c9157c6 Placeholder used temporarily while writing a vocabulary, no committed module uses it
 lib/jsv/vocabulary.ex:183 ab3528e55bd6 Guard form of take_keyword, used only by lib vocabularies, which compile before coverage starts
 lib/jsv/vocabulary.ex:241-309 b3981446e4e5 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
@@ -117,7 +115,7 @@ lib/jsv/vocabulary/cast.ex:104-107 9e1b343d8c25 Raises when a custom __jsv__/2 r
 lib/jsv/vocabulary/cast.ex:293-295 f8f8e841993b Debugging helper, called only when its call in call_cast_rescue/4 is uncommented during a debugging session
 lib/jsv/vocabulary/v202012/applicator.ex:26 eb21a17011b7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/content.ex:29 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v202012/format.ex:101 61b9d626b6ac Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/vocabulary/v202012/format.ex:101 80b0146d726a Raises when a custom format validator validate_cast/2 returns an invalid value, a format validator author mistake that is not worth a test
 lib/jsv/vocabulary/v202012/meta_data.ex:18-19 2395fa9c5855 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/meta_data.ex:32 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
 lib/jsv/vocabulary/v202012/validation.ex:376 4bcb2ff0c203 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

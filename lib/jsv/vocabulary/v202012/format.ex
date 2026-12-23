@@ -98,7 +98,7 @@ defmodule JSV.Vocabulary.V202012.Format do
         {:error, Validator.with_error(vctx, :format, data, format: format, reason: json_encodable_or_inspect(reason))}
 
       other ->
-        raise "invalid return from #{module}.validate/2 called with format #{inspect(format)}, got: #{inspect(other)}"
+        raise "invalid return from #{inspect(module)}.validate_cast/2 called with format #{inspect(format)}, got: #{inspect(other)}"
     end
   end
 
