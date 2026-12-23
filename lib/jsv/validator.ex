@@ -728,11 +728,9 @@ defmodule JSV.Validator do
     {:error, vctx}
   end
 
-  defp checkout_ref(validators, scopes, {:dynamic_anchor, ns, anchor}) do
-    case checkout_dynamic_ref(validators, scopes, anchor) do
-      :error -> Map.fetch!(validators, {:anchor, ns, anchor})
-      {:ok, v} -> v
-    end
+  defp checkout_ref(validators, scopes, {:dynamic_anchor, _ns, anchor}) do
+    {:ok, v} = checkout_dynamic_ref(validators, scopes, anchor)
+    v
   end
 
   defp checkout_ref(validators, _scopes, vkey) do

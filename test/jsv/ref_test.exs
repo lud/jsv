@@ -75,6 +75,14 @@ defmodule JSV.RefTest do
     end
   end
 
+  describe "parse!/2" do
+    test "raises if the reference is invalid" do
+      assert_raise ArgumentError, fn ->
+        Ref.parse!("foo.json", :root)
+      end
+    end
+  end
+
   describe "parse_dynamic/2" do
     test "parses a dynamic reference" do
       {:ok, ref} = Ref.parse_dynamic("#foo", :root)
@@ -169,6 +177,10 @@ defmodule JSV.RefTest do
 
     test "handles strings without special characters" do
       assert "normal" == Ref.escape_json_pointer("normal")
+    end
+
+    test "escapes iodata" do
+      assert "a~1b~0" == Ref.escape_json_pointer(["a", ?/, ["b", "~"]])
     end
   end
 

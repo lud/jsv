@@ -41,25 +41,12 @@ lib/jsv/helpers/enum_ext.ex:15 fa14eb78938b Baseline: uncovered before excuse wa
 lib/jsv/helpers/opts_validator.ex:78 341e7bbe5bd1 Raises on an invalid option, a caller mistake that is not worth a test
 lib/jsv/helpers/traverse.ex:116 7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/helpers/traverse.ex:137 fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/ref.ex:32 9e34548b0286 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/ref.ex:149 915c89fa381c Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/ref.ex:184 cfe64b5d4df1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/ref.ex:226 cfe64b5d4df1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:150 b97435f81cf6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:445 fa7464c9d0f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:473 057d0bfcdba6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:502 e1b7d87456af Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:530 8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
-lib/jsv/resolver.ex:547 63e7e48d7020 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:568 b97435f81cf6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:617 2e0308793b9e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:620 e76fe24db5cd Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:639-641 78d5b28a30ad Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/resolver.ex:526 8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
 lib/jsv/resolver/embedded/draft202012/meta/applicator.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/content.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/core.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/format_annotation.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/format_assertion.ex:8-13 d87322c7fb6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/resolver/embedded/draft202012/meta/format_assertion.ex:8-9 e35f9bb3d728 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/meta_data.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/unevaluated.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/meta/validation.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
@@ -104,9 +91,8 @@ lib/jsv/validator.ex:365 934cc8c9318f Deprecated function, kept for backward com
 lib/jsv/validator.ex:400 f2a29c18bf79 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/validator.ex:419 5ae1c8a96c52 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/validator.ex:648 3263f9f7ed91 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:733 97dfcfa45278 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:806 7b9a4b2d1348 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/validator.ex:819 79d879c651f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/validator.ex:804 7b9a4b2d1348 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
+lib/jsv/validator.ex:817 79d879c651f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary.ex:108-113 5d64378e81f3 Priority :internal is used only by lib vocabularies, which compile before coverage starts
 lib/jsv/vocabulary.ex:134 d34c7c9157c6 Placeholder used temporarily while writing a vocabulary, no committed module uses it
 lib/jsv/vocabulary.ex:183 ab3528e55bd6 Guard form of take_keyword, used only by lib vocabularies, which compile before coverage starts

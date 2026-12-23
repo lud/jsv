@@ -64,6 +64,20 @@ defmodule JSV.ResolverTest do
     end
   end
 
+  defmodule StubResolver do
+    def resolve("jsv://test/no-vocabulary", _) do
+      {:ok, %{"$id" => "jsv://test/no-vocabulary"}}
+    end
+
+    def resolve("jsv://test/aliased", _) do
+      {:ok, %{"$id" => "jsv://test/real-id", "$defs" => %{"int" => %{"type" => "integer"}}}}
+    end
+
+    def resolve(url, _) do
+      {:error, {:not_found, url}}
+    end
+  end
+
   describe "meta schema selection" do
     test "default_meta/0 is the meta schema used when :default_meta is not set" do
       schema = %{"type" => "integer"}
@@ -485,6 +499,77 @@ defmodule JSV.ResolverTest do
       assert {:ok, root} = JSV.build(schema)
       assert {:ok, _} = JSV.validate("hello", root)
       assert {:error, _} = JSV.validate(42, root)
+    end
+  end
+
+  describe "meta schema errors" do
+    test "a meta schema that cannot be fetched fails the build" do
+      assert {:error, %JSV.BuildError{reason: {:resolver_error, _}}} =
+               JSV.build(%{"$schema" => "jsv://test/unknown"}, resolver: StubResolver)
+    end
+
+    test "a meta schema without $vocabulary fails the build" do
+      assert {:error, %JSV.BuildError{reason: {:undefined_vocabulary, "jsv://test/no-vocabulary"}}} =
+               JSV.build(%{"$schema" => "jsv://test/no-vocabulary"}, resolver: StubResolver)
+    end
+
+    test "a $schema that is not a string raises" do
+      assert_raise ArgumentError, fn -> JSV.build(%{"$schema" => nil}) end
+      assert_raise ArgumentError, fn -> JSV.build(%{"$schema" => 123}) end
+    end
+
+    test "fetching the vocabulary of a meta schema that was not resolved returns an error" do
+      resolver = JSV.Resolver.chain_of([{JSV.Resolver.Embedded, []}], JSV.default_meta())
+
+      assert {:error, {:unresolved, {:meta, "jsv://test/unknown"}}} =
+               JSV.Resolver.fetch_vocabulary(resolver, "jsv://test/unknown")
+    end
+  end
+
+  describe "embedded meta schemas" do
+    test "the format-assertion meta schema validates schemas" do
+      root = JSV.build!(%{"$ref" => "https://json-schema.org/draft/2020-12/meta/format-assertion"})
+
+      assert {:ok, _} = JSV.validate(%{"format" => "date"}, root)
+      assert {:error, _} = JSV.validate(%{"format" => 1}, root)
+    end
+  end
+
+  describe "reference resolution" do
+    test "a reference to an undefined anchor fails the build" do
+      assert {:error, %JSV.BuildError{reason: {:unresolved, {:anchor, :root, "nope"}}}} =
+               JSV.build(%{"$ref" => "#nope"})
+    end
+
+    test "a pointer resolves in a document fetched from a URL other than its $id" do
+      root = JSV.build!(%{"$ref" => "jsv://test/aliased#/$defs/int"}, resolver: StubResolver)
+
+      assert {:ok, _} = JSV.validate(1, root)
+      assert {:error, _} = JSV.validate("hello", root)
+    end
+  end
+
+  describe "integer segments in pointer references" do
+    setup do
+      ctx = JSV.build_init!()
+
+      {_, _, ctx} =
+        JSV.build_add!(ctx, %{"$id" => "jsv://test/list", "$defs" => %{"list" => [%{"type" => "string"}]}})
+
+      %{ctx: ctx}
+    end
+
+    test "an integer segment targets a list item", %{ctx: ctx} do
+      assert {key, ctx} = JSV.build_key!(ctx, Ref.pointer!(["$defs", "list", 0], "jsv://test/list"))
+      root = JSV.to_root!(ctx, key)
+
+      assert {:ok, _} = JSV.validate("hello", root)
+      assert {:error, _} = JSV.validate(1, root)
+    end
+
+    test "an out of range integer segment fails the build", %{ctx: ctx} do
+      assert {:error, %JSV.BuildError{reason: {:invalid_docpath, ["$defs", "list", 5], _, {:pointer_error, 5, _}}}} =
+               JSV.build_key(ctx, Ref.pointer!(["$defs", "list", 5], "jsv://test/list"))
     end
   end
 end

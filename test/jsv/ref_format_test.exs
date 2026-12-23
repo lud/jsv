@@ -62,6 +62,13 @@ defmodule JSV.RefFormatTest do
     assert_roundtrip_as_inspect_code(ref)
   end
 
+  test "integer pointer segments are output as strings" do
+    ref = Ref.pointer!(["items", 0], :root)
+
+    assert "#/items/0" == to_string(ref)
+    assert ~s|JSV.Ref.parse!("#/items/0", :root)| == inspect(ref)
+  end
+
   test "inspects as parseable" do
     # Keep one example per ns/kind/dynamic? combination.
     refs = [

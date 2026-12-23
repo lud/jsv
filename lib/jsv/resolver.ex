@@ -496,12 +496,8 @@ defmodule JSV.Resolver do
     end
   end
 
-  @spec fetch_raw_schema(t, binary | {:meta, binary} | Ref.t()) ::
+  @spec fetch_raw_schema(t, binary | Ref.t()) ::
           {:ok, binary, JSV.normal_schema(), [JSV.Warnings.warning()]} | {:error, term}
-  defp fetch_raw_schema(rsv, {:meta, url}) do
-    fetch_raw_schema(rsv, url)
-  end
-
   defp fetch_raw_schema(rsv, url) when is_binary(url) do
     call_chain(rsv.chain, url)
   end
@@ -543,16 +539,16 @@ defmodule JSV.Resolver do
     RNS.derive(parent, child)
   end
 
-  # Removes the fragment from the given URL. Accepts nil values
-  defp normalize_meta(nil) do
-    nil
-  end
-
-  defp normalize_meta(meta) do
+  # Removes the fragment from the given URL.
+  defp normalize_meta(meta) when is_binary(meta) do
     case URI.parse(meta) do
       %{fragment: nil} -> meta
       uri -> URI.to_string(%{uri | fragment: nil})
     end
+  end
+
+  defp normalize_meta(other) do
+    raise ArgumentError, "expected $schema to be a string, got: #{inspect(other)}"
   end
 
   @doc """
