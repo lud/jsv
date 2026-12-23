@@ -16,7 +16,7 @@ defmodule JSV.Cast do
 
   defcast string_to_float(data) do
     with true <- is_binary(data),
-         {float, ""} <- Float.parse(data) do
+         {float, ""} <- parse_float(data) do
       {:ok, float}
     else
       _ -> {:error, "invalid floating point number representation"}
@@ -33,7 +33,7 @@ defmodule JSV.Cast do
   end
 
   defp parse_number(data) do
-    case Float.parse(data) do
+    case parse_float(data) do
       {float, ""} ->
         {:ok, float}
 
@@ -43,6 +43,14 @@ defmodule JSV.Cast do
           _ -> :error
         end
     end
+  end
+
+  # Before Elixir 1.20, Float.parse/1 raises instead of returning :error when a
+  # number without an exponent is too large for a float.
+  defp parse_float(data) do
+    Float.parse(data)
+  rescue
+    ArgumentError -> :error
   end
 
   defcast string_to_boolean(data) do

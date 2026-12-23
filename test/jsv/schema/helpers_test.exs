@@ -528,6 +528,8 @@ defmodule JSV.Schema.HelpersTest do
 
       assert_invalid root, "one"
       assert_invalid root, "1a"
+      assert_invalid root, "1" <> String.duplicate("0", 400)
+      assert_invalid root, "1" <> String.duplicate("0", 400) <> ".5"
       assert_invalid root, ""
       assert_invalid root, nil
       assert_invalid root, 1.5

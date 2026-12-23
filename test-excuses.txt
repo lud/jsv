@@ -22,6 +22,7 @@ lib/jsv.ex:1596 b56b95900a59 Raises on an invalid option, a caller mistake that 
 lib/jsv/builder.ex:69-104 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
 lib/jsv/builder.ex:455 dc8a936a33c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/builder.ex:469 03f4cda47edb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/cast.ex:53 fcc0db3e3835 Float.parse/1 raises on overflow only before Elixir 1.20, and coverage runs on a later Elixir
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
