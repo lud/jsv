@@ -1512,7 +1512,11 @@ defmodule JSV do
   def build_init!(opts) do
     opts = OptsValidator.validate(opts, @default_build_options, &validate_build_opts/2)
     resolver = make_resolver(opts)
-    opts = Map.put(opts, :resolver, resolver)
+
+    # Captured here, close to the caller: deeper in the build, the caller would
+    # be cut off from the stacktrace.
+    {:current_stacktrace, [_ | caller_stacktrace]} = :erlang.process_info(self(), :current_stacktrace)
+    opts = %{opts | resolver: resolver, stacktrace: opts.stacktrace || caller_stacktrace}
     builder = Builder.new(opts)
     build_ctx(builder: builder)
   end
@@ -1642,28 +1646,8 @@ defmodule JSV do
     key = Key.of(ref_or_ns)
 
     {new_vds, builder} = Builder.build!(builder, ref_or_ns, vds)
-    builder = emit_new_warnings(builder)
 
     {key, build_ctx(ctx, builder: builder, validators: new_vds)}
-  end
-
-  defp emit_new_warnings(%{warnings: []} = builder) do
-    builder
-  end
-
-  defp emit_new_warnings(builder) do
-    {warnings, builder} = Builder.take_pending_warnings(builder)
-    :ok = JSV.Warnings.emit(warnings, builder.opts.warnings, warning_stacktrace(builder.opts.stacktrace))
-    builder
-  end
-
-  defp warning_stacktrace(stacktrace) when is_list(stacktrace) do
-    stacktrace
-  end
-
-  defp warning_stacktrace(nil) do
-    {:current_stacktrace, stacktrace} = :erlang.process_info(self(), :current_stacktrace)
-    Enum.drop(stacktrace, 2)
   end
 
   @doc """

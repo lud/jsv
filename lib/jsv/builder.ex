@@ -17,7 +17,6 @@ defmodule JSV.Builder do
   @derive {Inspect, Application.compile_env(:jsv, :builder_inspect_derive, only: [:ns, :current_rev_path, :resolver])}
   @enforce_keys [:resolver]
   defstruct current_rev_path: [],
-            emitted_warnings: [],
             has_casts: false,
             has_unevaluated: false,
             ns: nil,
@@ -30,7 +29,6 @@ defmodule JSV.Builder do
             warnings: []
 
   @type t :: %__MODULE__{
-          emitted_warnings: [[term]],
           has_casts: boolean,
           has_unevaluated: boolean,
           resolver: term,
@@ -46,36 +44,25 @@ defmodule JSV.Builder do
   @type path_segment :: binary | non_neg_integer | atom | {atom, term}
 
   @doc """
-  Appends a warning to the builder. The warnings are accumulated in the order
-  they are added and made available on the built `JSV.Root`.
+  Appends a warning to the builder and emits it. The warnings are accumulated in
+  the order they are added and made available on the built `JSV.Root`.
   """
   @spec warn(t, key :: atom, message :: String.t()) :: t
-  def warn(%__MODULE__{warnings: warnings} = builder, key, message) when is_atom(key) and is_binary(message) do
-    warning = %{key: key, message: message, rev_path: builder.current_rev_path}
-
-    %{builder | warnings: [warning | warnings]}
+  def warn(%__MODULE__{} = builder, key, message) when is_atom(key) and is_binary(message) do
+    add_warnings(builder, [%{key: key, message: message, rev_path: builder.current_rev_path}])
   end
 
   @doc false
   @spec add_warnings(t, [JSV.Warnings.warning()]) :: t
-  def add_warnings(%__MODULE__{} = builder, []) do
-    builder
-  end
-
-  def add_warnings(%__MODULE__{warnings: warnings} = builder, new_warnings) do
+  def add_warnings(%__MODULE__{opts: opts, warnings: warnings} = builder, new_warnings) do
+    :ok = JSV.Warnings.emit(new_warnings, opts.warnings, opts.stacktrace)
     %{builder | warnings: :lists.reverse(new_warnings, warnings)}
   end
 
   @doc false
-  @spec take_pending_warnings(t) :: {[JSV.Warnings.warning()], t}
-  def take_pending_warnings(%__MODULE__{warnings: warnings, emitted_warnings: emitted} = builder) do
-    {:lists.reverse(warnings), %{builder | warnings: [], emitted_warnings: [warnings | emitted]}}
-  end
-
-  @doc false
   @spec all_warnings(t) :: [JSV.Warnings.warning()]
-  def all_warnings(%__MODULE__{warnings: warnings, emitted_warnings: emitted}) do
-    :lists.reverse(:lists.append([warnings | emitted]))
+  def all_warnings(%__MODULE__{warnings: warnings}) do
+    :lists.reverse(warnings)
   end
 
   @doc false

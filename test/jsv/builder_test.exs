@@ -683,9 +683,44 @@ defmodule JSV.BuilderTest do
 end
 
 defmodule JSV.BuilderTest.IOTest do
+  alias JSV.BuildError
   alias JSV.BuilderTest.WarningCaster
   alias JSV.Ref
+  alias JSV.Resolver.Internal
+  alias JSV.Schema.Helpers
   use ExUnit.Case, async: false
+
+  defmodule NestedWithUnresolved do
+    def json_schema do
+      %{properties: %{kind: NotASchema.Nested, valid: %{type: :string}}}
+    end
+  end
+
+  defmodule NestedWithUnresolvedNote do
+    def json_schema do
+      %{"x-note" => [NotASchema.Nested]}
+    end
+  end
+
+  # Each warning ends with the option that silences it, which names the module
+  # once.
+  defp warned_modules(stderr) do
+    ~r/\[unresolved_module: ([\w.]+)\]/
+    |> Regex.scan(stderr, capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.sort()
+  end
+
+  # ExUnit is started with a deeper backtrace than what applications have.
+  defp with_default_backtrace_depth(fun) do
+    previous = :erlang.system_flag(:backtrace_depth, 8)
+
+    try do
+      fun.()
+    after
+      :erlang.system_flag(:backtrace_depth, previous)
+    end
+  end
 
   describe "build warnings" do
     test "warnings are emitted once when building multiple keys with the same context" do
@@ -744,6 +779,113 @@ defmodule JSV.BuilderTest.IOTest do
                ExUnit.CaptureIO.capture_io(:stderr, fn ->
                  JSV.build!(%{"x-note" => [NotASchema.A]}, stacktrace: stacktrace, warnings: :silence)
                end)
+    end
+  end
+
+  describe "JSV.build!/2 with modules that do not exist in schema positions of the root schema" do
+    test "warns about each of them, then raises" do
+      schema = %{
+        properties: %{a: NotASchema.A},
+        items: NotASchema.B,
+        anyOf: [NotASchema.C]
+      }
+
+      stderr =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert_raise BuildError, fn -> JSV.build!(schema) end
+        end)
+
+      assert ["NotASchema.A", "NotASchema.B", "NotASchema.C"] == warned_modules(stderr)
+    end
+
+    test "emits nothing when the warning is silenced, and raises" do
+      schema = %{properties: %{a: NotASchema.A}}
+
+      stderr =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert_raise BuildError, fn ->
+            JSV.build!(schema, warnings: {:silence, [:unresolved_module]})
+          end
+        end)
+
+      assert "" == stderr
+    end
+  end
+
+  describe "JSV.build!/2 with a schema module whose own schema has a module that does not exist" do
+    test "warns about that module, then raises" do
+      stderr =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert_raise BuildError, fn -> JSV.build!(%{properties: %{a: NestedWithUnresolved}}) end
+        end)
+
+      assert ["NotASchema.Nested"] == warned_modules(stderr)
+    end
+
+    test "the stacktrace of the warning includes the caller with the default backtrace depth" do
+      # A $ref to a pointer in the module is resolved while building the
+      # keywords, further from the caller than the module itself.
+      ref = Internal.module_to_uri(NestedWithUnresolved) <> "#/properties/valid"
+      schema = %{properties: %{a: %{"$ref": ref}, b: NestedWithUnresolved}}
+      call_line = __ENV__.line + 6
+
+      stderr =
+        with_default_backtrace_depth(fn ->
+          ExUnit.CaptureIO.capture_io(:stderr, fn ->
+            assert_raise BuildError, fn ->
+              JSV.build!(schema)
+              # A call in tail position leaves no frame in the stacktrace.
+              :ok
+            end
+          end)
+        end)
+
+      assert stderr =~ "#{Path.relative_to_cwd(__ENV__.file)}:#{call_line}:"
+    end
+
+    test "warns about the module and about the atoms of a root property, then raises" do
+      schema = %{properties: %{a: Helpers.string_to_atom(), b: NestedWithUnresolved}}
+
+      stderr =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          assert_raise BuildError, fn -> JSV.build!(schema) end
+        end)
+
+      assert ["NotASchema.Nested"] == warned_modules(stderr)
+      assert 1 == length(Regex.scan(~r/The :atoms option/, stderr))
+    end
+  end
+
+  describe "JSV.build_init!/1 called directly" do
+    test "the stacktrace of a warning includes the caller" do
+      call_line = __ENV__.line + 4
+
+      stderr =
+        ExUnit.CaptureIO.capture_io(:stderr, fn ->
+          ctx = JSV.build_init!()
+          JSV.build_add!(ctx, %{properties: %{a: NotASchema.A}})
+        end)
+
+      assert ["NotASchema.A"] == warned_modules(stderr)
+      assert stderr =~ "#{Path.relative_to_cwd(__ENV__.file)}:#{call_line}:"
+    end
+  end
+
+  describe "JSV.build!/2 when the build succeeds with modules that do not exist under a custom keyword" do
+    test "warns once about each, and the root holds both warnings" do
+      schema = %{
+        "x-note" => [NotASchema.A],
+        "properties" => %{"a" => NestedWithUnresolvedNote}
+      }
+
+      {root, stderr} = ExUnit.CaptureIO.with_io(:stderr, fn -> JSV.build!(schema) end)
+
+      assert ["NotASchema.A", "NotASchema.Nested"] == warned_modules(stderr)
+
+      assert [
+               %{key: :unresolved_module, module: NotASchema.A},
+               %{key: :unresolved_module, module: NotASchema.Nested}
+             ] = Enum.sort_by(root.warnings, & &1.module)
     end
   end
 end

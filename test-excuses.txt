@@ -12,16 +12,16 @@ lib/jsv.ex:1367-1372 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib
 lib/jsv.ex:1384-1389 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
 lib/jsv.ex:1414-1421 acb3ad7e1962 Generates the defcast helpers of defcast_module(:skip), used only by JSV.Cast, which compiles before coverage starts
 lib/jsv.ex:1488-1490 6a2ee6b8e98c Before-compile hook of defcast_module, used only by JSV.Cast, which compiles before coverage starts
-lib/jsv.ex:1526 72bd58ceb71e Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1537 81d5f859458d Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1550 f354e5e85fba Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1557 a2265fcf97d8 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1573 02009c6ca7b2 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1580 6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1592 b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/builder.ex:82-117 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/builder.ex:468 dc8a936a33c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/builder.ex:482 03f4cda47edb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv.ex:1530 72bd58ceb71e Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1541 81d5f859458d Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1554 f354e5e85fba Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1561 a2265fcf97d8 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1577 02009c6ca7b2 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1584 6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv.ex:1596 b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
+lib/jsv/builder.ex:69-104 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
+lib/jsv/builder.ex:455 dc8a936a33c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/builder.ex:469 03f4cda47edb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
 lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal

@@ -20,6 +20,16 @@ defmodule JSV.MalformedSchemaTest do
     err
   end
 
+  # The part of the message that describes the reason. What comes before prints
+  # the action, whose arguments can hold the whole resolver with its schemas.
+  defp reason_message(err) do
+    prefix = String.trim_trailing(Exception.message(%{err | reason: :any}), ":any")
+    message = Exception.message(err)
+
+    assert String.starts_with?(message, prefix)
+    String.replace_prefix(message, prefix, "")
+  end
+
   test "$ref that is not a string" do
     assert_build_error(%{"$ref" => 123}, "invalid reference, expected a string, got: 123")
   end
@@ -80,7 +90,15 @@ defmodule JSV.MalformedSchemaTest do
   test "subschema that is not a map or a boolean" do
     schema = %{"properties" => %{"a" => 123}}
 
-    assert {:error, %BuildError{reason: {:invalid_sub_schema, "#/properties/a", 123}}} = JSV.build(schema)
+    assert {:error, %BuildError{reason: {:invalid_sub_schema, "#/properties/a", 123}} = err} = JSV.build(schema)
+
+    message = reason_message(err)
+    assert message =~ "expected"
+    assert message =~ "map"
+    assert message =~ "boolean"
+    assert message =~ "schema module"
+    assert message =~ "#/properties/a"
+    assert message =~ "123"
   end
 
   test "meta-schema requiring a vocabulary without implementation" do
@@ -114,5 +132,36 @@ defmodule JSV.MalformedSchemaTest do
 
   test "multipleOf zero" do
     assert {:error, %BuildError{action: :multipleOf}} = JSV.build(%{"multipleOf" => 0})
+  end
+
+  describe "message of the error returned by JSV.build/2 for a module that does not exist" do
+    # Warnings are silenced to keep stderr clean, these tests are async.
+
+    test "as the schema of a property" do
+      schema = %{properties: %{kind: NotASchema.A}}
+
+      assert {:error, %BuildError{} = err} = JSV.build(schema, warnings: :silence)
+
+      message = reason_message(err)
+      assert_unresolved_module(message, "NotASchema.A")
+      assert message =~ "#/properties/kind"
+    end
+
+    test "as a $defs entry that a $ref points to" do
+      schema = %{"$defs": %{kind: NotASchema.A}, "$ref": "#/$defs/kind"}
+
+      assert {:error, %BuildError{} = err} = JSV.build(schema, warnings: :silence)
+
+      message = reason_message(err)
+      assert_unresolved_module(message, "NotASchema.A")
+      assert message =~ "#/$defs/kind"
+    end
+
+    defp assert_unresolved_module(message, name) do
+      assert message =~ name
+      refute message =~ "Elixir."
+      assert message =~ "does not exist"
+      assert message =~ "json_schema/0"
+    end
   end
 end

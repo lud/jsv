@@ -3,6 +3,8 @@ defmodule JSV.BuildError do
   A simple wrapper for errors returned from `JSV.build/2`.
   """
 
+  alias JSV.ErrorFormatter
+
   @inspect_limit 20
   @enforce_keys [:reason, :action, :build_path]
   defexception @enforce_keys
@@ -54,7 +56,25 @@ defmodule JSV.BuildError do
     "using both jsv-cast and x-jsv-cast on the same schema is not supported"
   end
 
+  defp format_reason({:invalid_sub_schema, path, "Elixir." <> module}, _) do
+    "module #{module} at #{format_path(path)} does not exist or does not export json_schema/0"
+  end
+
+  defp format_reason({:invalid_sub_schema, path, value}, _) do
+    "invalid schema at #{format_path(path)}, expected a map, a boolean or a schema module, " <>
+      "got: #{inspect(value, pretty: true, limit: @inspect_limit)}"
+  end
+
   defp format_reason(reason, _action) do
     inspect(reason, pretty: true, limit: @inspect_limit)
+  end
+
+  defp format_path(path) when is_binary(path) do
+    path
+  end
+
+  # The path of a value targeted by a $ref is a list of segments.
+  defp format_path(docpath) when is_list(docpath) do
+    ErrorFormatter.format_schema_path(:lists.reverse(docpath, [:root]))
   end
 end
