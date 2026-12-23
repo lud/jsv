@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.29.1] - 2026-12-23
+
+### 🐛 Bug Fixes
+
+- Call JSON.Encoder for structs in native JSV JSON codec
+- Report unresolved modules when a schema build fails
+- Fix float parsing for old elixir versions
+
+### 🚜 Refactor
+
+- Simplify schema location printing for references
+- Remove dead code around x-jsv-cast
+- Remove dead code dynamic anchor lookup on boolean schema
+
+### 🧪 Testing
+
+- Test default meta schema application
+- Add tests for custom vocabulary errors
+- Test that function clause errors in casters yields bad-cast
+- Add tests for invalid schema builds
+- Add tests for vocabulary priority and options
+
 ## [0.29.0] - 2026-12-21
 
 This release changes how atoms in schemas are normalized, brings `pattern`, `patternProperties` and the `regex` format closer to ECMA-262, and bounds the resources a regex can use. Several changes are breaking.
@@ -26,7 +48,6 @@ The translation refuses PCRE2 constructs that would change how JSV runs a regex,
 Code that calls `JSV.Helpers.RegexExt.bounded_match?/2` must now compile its regex with `JSV.Helpers.RegexExt.compile_bounded_regex/1` and pass the `{regex, depth_limit}` tuple it returns, instead of a `%Regex{}`.
 
 **`regex` format.** Values over 8192 bytes are now invalid for the `regex` format. Large values took hundreds of milliseconds to process. Everyone who validates untrusted data with `formats: true` should upgrade. The `%Regex{}` returned with `cast_formats: true` runs with the default PCRE2 limits: to match it against untrusted strings, compile the original string with `compile_bounded_regex/1` and use `bounded_match?/2`.
-
 
 ### 🚀 Features
 
