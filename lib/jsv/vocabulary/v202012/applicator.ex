@@ -20,14 +20,6 @@ defmodule JSV.Vocabulary.V202012.Applicator do
   take_keyword :properties, properties when is_map(properties) or is_boolean(properties), acc, builder, _ do
     {props_validators, builder} =
       Enum.map_reduce(properties, builder, fn {k, pschema}, builder ->
-        # Support properties as atoms for atom schemas
-        k =
-          if is_atom(k) do
-            Atom.to_string(k)
-          else
-            k
-          end
-
         {subvalidators, builder} =
           Builder.build_sub!(pschema, [properties: k], builder, error_formatter: {__MODULE__, keyword: :properties})
 

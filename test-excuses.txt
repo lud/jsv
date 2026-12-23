@@ -113,15 +113,11 @@ lib/jsv/vocabulary.ex:183 ab3528e55bd6 Guard form of take_keyword, used only by 
 lib/jsv/vocabulary.ex:241-309 b3981446e4e5 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
 lib/jsv/vocabulary/cast.ex:104-107 9e1b343d8c25 Raises when a custom __jsv__/2 returns an unexported handler with an explicit arity, a vocabulary author mistake that is not worth a test
 lib/jsv/vocabulary/cast.ex:293-295 f8f8e841993b Debugging helper, called only when its call in call_cast_rescue/4 is uncommented during a debugging session
-lib/jsv/vocabulary/v202012/applicator.ex:26 eb21a17011b7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v202012/content.ex:29 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
 lib/jsv/vocabulary/v202012/format.ex:101 80b0146d726a Raises when a custom format validator validate_cast/2 returns an invalid value, a format validator author mistake that is not worth a test
-lib/jsv/vocabulary/v202012/meta_data.ex:18-19 2395fa9c5855 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/vocabulary/v202012/meta_data.ex:18-19 2395fa9c5855 Annotation-only keywords that never change a validation result; the JSON-Schema-Test-Suite has no cases for them, and a test could only check that the schema builds
 lib/jsv/vocabulary/v202012/meta_data.ex:32 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v202012/validation.ex:376 4bcb2ff0c203 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/v202012/validation.ex:453 6c85b12af33d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary/v7/content.ex:14 18b0a3163254 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/vocabulary/v7/content.ex:14 18b0a3163254 contentSchema is not a Draft 7 keyword, and the content vocabulary validates nothing yet, so ignoring it changes no result; it keeps a future content implementation from applying contentSchema to Draft 7 schemas
 lib/jsv/vocabulary/v7/content.ex:24 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v7/core.ex:39 be2c50a1c9e6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/vocabulary/v7/meta_data.ex:21 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
 lib/jsv/warnings.ex:42 b36f4742e630 Accepts an explicit nil :stacktrace option, which behaves like the option left out; not worth a test

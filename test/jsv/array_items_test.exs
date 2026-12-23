@@ -46,6 +46,13 @@ defmodule JSV.ArrayItemsTest do
       assert {:ok, casted} = JSV.validate(data, root)
       assert casted == Enum.to_list(1..1000)
     end
+
+    test "uniqueItems ignores non-array data" do
+      root = JSV.build!(%{uniqueItems: true})
+
+      assert {:ok, "aa"} = JSV.validate("aa", root)
+      assert {:ok, %{"a" => 1, "b" => 1}} = JSV.validate(%{"a" => 1, "b" => 1}, root)
+    end
   end
 
   describe "draft 7" do

@@ -39,16 +39,17 @@ defmodule JSV.DynamicAnchorTest do
     test "$dynamicAnchor and $dynamicRef are not keywords and are ignored" do
       schema = %{
         "$schema" => "http://json-schema.org/draft-07/schema#",
-        "definitions" => %{
-          "num" => %{"$dynamicAnchor" => "node", "type" => "integer"}
-        },
-        "properties" => %{"x" => %{"$dynamicRef" => "#node"}}
+        "properties" => %{
+          "x" => %{"$dynamicRef" => "#node"},
+          "y" => %{"$dynamicAnchor" => "node", "type" => "integer"}
+        }
       }
 
       assert {:ok, root} = JSV.build(schema)
 
       # $dynamicRef is ignored in draft 7, so "x" accepts anything.
       assert {:ok, %{"x" => "some string"}} = JSV.validate(%{"x" => "some string"}, root)
+      assert {:error, %JSV.ValidationError{}} = JSV.validate(%{"y" => "some string"}, root)
     end
   end
 end
