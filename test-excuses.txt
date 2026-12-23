@@ -52,17 +52,7 @@ lib/jsv/resolver/embedded/draft202012/meta/unevaluated.ex:8 835746840dc6 Depreca
 lib/jsv/resolver/embedded/draft202012/meta/validation.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft202012/schema.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
 lib/jsv/resolver/embedded/draft7/schema.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/httpc.ex:72 f5166f65655b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:160 bc33e4e549aa Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:194 086dedd91dbc Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:200 a369eddb15fb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:224-228 2f6c68f657b1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:249 c8bff28a693f Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:285 b1ddfcea6704 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:298-299 0073236c3abb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:344 537667a033da Runs only when neither HOME nor XDG_CACHE_HOME is set, and unsetting them would affect the other tests running in the same VM
-lib/jsv/resolver/httpc.ex:354 1f98965efa7e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/httpc.ex:365 92c0188e4c6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+lib/jsv/resolver/httpc.ex:338 537667a033da Runs only when neither HOME nor XDG_CACHE_HOME is set, and unsetting them would affect the other tests running in the same VM
 lib/jsv/resolver/local.ex:107 cff56cd73033 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver/local.ex:118 1224d717ddd2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 lib/jsv/resolver/local.ex:210 0d4f926f124e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

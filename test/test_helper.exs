@@ -22,6 +22,14 @@ excluded_tags =
     [{:unix, true} | excluded_tags]
   end
 
+# Tests tagged :non_root rely on file permissions that root bypasses.
+excluded_tags =
+  if os_family == :unix and System.cmd("id", ["-u"]) == {"0\n", 0} do
+    [{:non_root, true} | excluded_tags]
+  else
+    excluded_tags
+  end
+
 ExUnit.configure(exclude: excluded_tags)
 
 ExUnit.start(stacktrace_depth: 64)
