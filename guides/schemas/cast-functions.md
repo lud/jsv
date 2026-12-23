@@ -142,7 +142,7 @@ resolve the cast at build time.
 Use `JSV.Schema.xcast/2` to add the cast to a schema:
 
 ```elixir
-schema = JSV.Schema.string() |> JSV.Schema.xcast(MyApp.Schemas.Cast.to_uppercase())
+schema = JSV.Schema.Helpers.string() |> JSV.Schema.xcast(MyApp.Schemas.Cast.to_uppercase())
 # => %{type: :string, "x-jsv-cast": [["Elixir.MyApp.Schemas.Cast", "to_uppercase"]]}
 
 root = JSV.build!(schema)
@@ -177,7 +177,7 @@ MyApp.Schemas.Cast.append_suffix(["!"])
 Use it in a schema:
 
 ```elixir
-schema = JSV.Schema.string() |> JSV.Schema.xcast(MyApp.Schemas.Cast.append_suffix(["!"]))
+schema = JSV.Schema.Helpers.string() |> JSV.Schema.xcast(MyApp.Schemas.Cast.append_suffix(["!"]))
 
 root = JSV.build!(schema)
 JSV.validate("hello", root)
@@ -253,7 +253,7 @@ receives the output of the previous one. If any cast fails, the chain stops.
 
 ```elixir
 schema =
-  JSV.Schema.string()
+  JSV.Schema.Helpers.string()
   |> JSV.Schema.xcast(MyApp.Cast.to_uppercase())
   |> JSV.Schema.xcast(MyApp.Cast.append_suffix(["!"]))
 
