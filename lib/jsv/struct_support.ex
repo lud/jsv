@@ -156,10 +156,17 @@ defmodule JSV.StructSupport do
       try do
         module.__info__(:struct)
       rescue
-        _ -> reraise ArgumentError, "module #{inspect(module)} does not define a struct", __STACKTRACE__
+        _ -> reraise ArgumentError, bad_struct_errmsg(module), __STACKTRACE__
       end
 
-    Enum.map(fields, & &1.field)
+    case fields do
+      nil -> raise ArgumentError, bad_struct_errmsg(module)
+      _ -> Enum.map(fields, & &1.field)
+    end
+  end
+
+  defp bad_struct_errmsg(module) do
+    "module #{inspect(module)} does not define a struct"
   end
 
   @doc """
@@ -301,9 +308,6 @@ defmodule JSV.StructSupport do
   def serialization_skips(props) do
     props
     |> Enum.flat_map(fn
-      {_key, {:__optional__, _, []}} ->
-        []
-
       {key, {:__optional__, _, opts}} ->
         case Keyword.fetch(opts, :nskip) do
           {:ok, const} -> [{key, const}]

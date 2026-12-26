@@ -36,6 +36,11 @@ defmodule JSV.Schema.HelpersNullableTest do
         valids: [5, -5, nil],
         invalids: [0]
       },
+      nullable_null: %{
+        args: [%{type: :null}],
+        valids: [nil],
+        invalids: [1, "hello", %{}]
+      },
       nullable_one_of: %{
         args: [one_of([string(), integer()])],
         valids: ["hello", 42, nil],

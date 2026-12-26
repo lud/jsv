@@ -7,7 +7,7 @@ coverage_command = "flock . mix coveralls.lcov"
 
 lib/jsv.ex
 :562-573   9b8fc2832eba Only called for the error message of ordered encoding on OTP before 27.1, and the tests run on a later OTP
-:1129      0893bc6cc4db Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:1129      0893bc6cc4db Raises on a non-atom @additional_properties while a defschema module compiles, a module author mistake that is not worth a test
 :1146      375fe2d01f3d Guard of the defcast macros, expanded when lib compiles, before coverage starts
 :1366-1371 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib compiles, before coverage starts
 :1383-1388 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
@@ -105,28 +105,14 @@ lib/jsv/resolver/local.ex
 :107       cff56cd73033 Raises at compile time when a module author writes use JSV.Resolver.Local without the :source option; an author mistake, deliberately left untested
 
 lib/jsv/schema.ex
-:243-251   9a56dcf1bdc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:348       24e0e20867f6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:384       644f40e01bb2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:481       4bb3c2856864 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:766       570b2aef08c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:788       23a71b5ce174 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:795       f40dc8cc945d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:981       029233330061 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:348       24e0e20867f6 Deprecated function, kept for backward compatibility until its removal
+:384       644f40e01bb2 Deprecated function, kept for backward compatibility until its removal
 
 lib/jsv/schema/helpers.ex
-:453       4a9454b0cc28 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:468       09c3b9134b76 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:453       4a9454b0cc28 Raises when nullable/1 is given an atom that is not a schema module, a caller mistake that is not worth a test
 
 lib/jsv/schema/helpers_compiler.ex
 :5-51      5b916adedc76 Macros used only by JSV.Schema.Helpers, expanded when lib compiles, before coverage starts
-
-lib/jsv/struct_support.ex
-:51        2ae940bd007d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:159       ea4be2f5117a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:198       c8f93fab8960 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:274       2fe7736a75f8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:310       a8a233a150f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
 
 lib/jsv/validator.ex
 :241       f555a6ddfcc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

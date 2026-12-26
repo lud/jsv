@@ -77,6 +77,38 @@ defmodule JSV.NormalizerCollectTest do
     defschema user: WithCommonTitleUser, orga: WithCommonTitleOrga
   end
 
+  defmodule WithCommonTitleTeam do
+    use JSV.Schema
+
+    defschema %{
+      type: :object,
+      title: "Common",
+      properties: %{
+        members: integer()
+      }
+    }
+  end
+
+  defmodule ThreeCommonTitlesParent do
+    use JSV.Schema
+
+    defschema user: WithCommonTitleUser,
+              orga: WithCommonTitleOrga,
+              team: WithCommonTitleTeam
+  end
+
+  defmodule StringTitled do
+    def json_schema do
+      %{"title" => "StringTitledSchema", "type" => "string"}
+    end
+  end
+
+  defmodule StringTitledParent do
+    use JSV.Schema
+
+    defschema child: StringTitled
+  end
+
   # With the following schemas:
   #
   #     - ParentWithId
@@ -420,6 +452,34 @@ defmodule JSV.NormalizerCollectTest do
                orga: %WithCommonTitleOrga{size: 456, url: "https://example.com"},
                user: %WithCommonTitleUser{age: 123, name: "alice"}
              } = JSV.validate!(data, root)
+    end
+
+    test "three schemas with same title" do
+      schema = Schema.normalize_collect(ThreeCommonTitlesParent)
+
+      assert %{"$defs" => %{"Common" => _, "Common_1" => _, "Common_2" => _} = defs} = schema
+      assert 4 == map_size(defs)
+
+      refs =
+        schema["$defs"]["ThreeCommonTitlesParent"]["properties"]
+        |> Map.values()
+        |> Enum.map(& &1["$ref"])
+        |> Enum.sort()
+
+      assert ["#/$defs/Common", "#/$defs/Common_1", "#/$defs/Common_2"] == refs
+    end
+
+    test "string-keyed title of a module schema is used as the definition name" do
+      schema = Schema.normalize_collect(StringTitledParent)
+
+      assert %{
+               "$defs" => %{
+                 "StringTitledParent" => %{
+                   "properties" => %{"child" => %{"$ref" => "#/$defs/StringTitledSchema"}}
+                 },
+                 "StringTitledSchema" => %{"title" => "StringTitledSchema", "type" => "string"}
+               }
+             } = schema
     end
 
     test "references work from schemas using $id" do

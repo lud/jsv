@@ -26,6 +26,12 @@ defmodule JSV.StructSupportTest do
       assert_raise ArgumentError, ~r/properties/, fn ->
         StructSupport.validate!(bad_schema)
       end
+
+      bad_schema_string = %{"type" => "object", "properties" => true}
+
+      assert_raise ArgumentError, fn ->
+        StructSupport.validate!(bad_schema_string)
+      end
     end
 
     test "ensures a schema only uses atom keys for properties" do
@@ -192,6 +198,20 @@ defmodule JSV.StructSupportTest do
     end
   end
 
+  describe "key pairs from a module that is not a struct" do
+    test "raises for a module without a struct" do
+      assert_raise ArgumentError, fn ->
+        StructSupport.keycast_pairs(%{properties: %{a: %{}}}, Enum)
+      end
+    end
+
+    test "raises for a module that does not exist" do
+      assert_raise ArgumentError, fn ->
+        StructSupport.keycast_pairs(%{properties: %{a: %{}}}, JSV.StructSupportTest.DoesNotExist)
+      end
+    end
+  end
+
   describe "struct values pairs with default" do
     test "empty properties" do
       assert {[], []} == StructSupport.data_pairs_partition(%{"properties" => %{}})
@@ -235,6 +255,18 @@ defmodule JSV.StructSupportTest do
     test "unknown required" do
       # This is not checked but the error should be handled before trying to
       assert [:a, :b, :c] == StructSupport.list_required(%{:properties => %{}, required: [:a, :b, :c]})
+    end
+
+    test "string-keyed required" do
+      assert [:a] == StructSupport.list_required(%{"properties" => %{a: %{}}, "required" => [:a]})
+    end
+  end
+
+  describe "properties to schema" do
+    test "raises on invalid property tuples" do
+      assert_raise ArgumentError, fn ->
+        StructSupport.props_to_schema([a: "not a schema"], %{})
+      end
     end
   end
 

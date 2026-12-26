@@ -98,6 +98,24 @@ defmodule JSV.SchemaTest do
     end
   end
 
+  describe "new/0,1" do
+    test "new/0 returns an empty schema" do
+      assert %Schema{type: nil, properties: nil} = Schema.new()
+    end
+
+    test "new/1 returns a given schema struct unchanged" do
+      schema = Schema.new(type: :string)
+      assert schema == Schema.new(schema)
+    end
+  end
+
+  describe "to_map/1" do
+    test "drops the nil values" do
+      assert %{type: :string, description: "desc"} ==
+               Schema.to_map(Schema.new(type: :string, description: "desc"))
+    end
+  end
+
   describe "xcast/1" do
     test "single atom module is stored as a string" do
       assert %{"x-jsv-cast": "Elixir.MyApp.Cast"} = Schema.xcast(MyApp.Cast)
@@ -153,6 +171,12 @@ defmodule JSV.SchemaTest do
 
       assert_raise ArgumentError, ~r/mixing/, fn ->
         Schema.xcast(bad_schema, MyApp.C)
+      end
+    end
+
+    test "raises on an x-jsv-cast base that is not a string or a list" do
+      assert_raise ArgumentError, fn ->
+        Schema.xcast(%{"x-jsv-cast": 123}, MyApp.C)
       end
     end
 

@@ -783,11 +783,6 @@ defmodule JSV.Schema do
     end
   end
 
-  defp available_module_schema_refname(_schemas, title, n) when n > 1000 do
-    # This should not happen but lets not iterate forever
-    raise "could not generate a unique name for #{title}"
-  end
-
   defp available_module_schema_refname(schemas, title, n) do
     name = "#{title}_#{Integer.to_string(n)}"
 
