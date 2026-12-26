@@ -92,6 +92,7 @@ commit_parsers = [
   { message = "^test", group = "<!-- 6 -->🧪 Testing" },
   { message = "^\\(.*\\)$", skip = true },
   { message = "^chore\\(release\\): prepare for", skip = true },
+  { message = "^chore\\(release\\): new version", skip = true },
   { message = "^chore\\(deps.*\\)", skip = true },
   { message = "^chore\\(pr\\)", skip = true },
   { message = "^chore\\(pm\\)", skip = true },
