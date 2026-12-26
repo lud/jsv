@@ -571,7 +571,10 @@ defmodule JSV.FormatValidationTest do
           "stuff-.com",
           "stuff,com",
           "stuff.com/users",
-          "sub.-stuff.com"
+          "sub.-stuff.com",
+          "xn--",
+          "xn---",
+          Enum.map_join([63, 63, 63, 62], ".", &String.duplicate("a", &1))
         ]
       )
     end
@@ -711,6 +714,10 @@ defmodule JSV.FormatValidationTest do
           " 123e4567-e89b-12d3-a456-426614174000"
         ]
       )
+    end
+
+    test "unknown" do
+      run_cases("unknown", ["anything", "", "xn--"], [])
     end
 
     test "uri" do

@@ -41,16 +41,13 @@ lib/jsv/error_formatter.ex
 :291       d612298323a2 Deprecated function, kept for backward compatibility until its removal
 :330-355   8c5ccd34b9f8 Deprecated function, kept for backward compatibility until its removal
 
-lib/jsv/format_validator/default.ex
-:139       5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-
 lib/jsv/format_validator/default/optional.ex
 :7-8       b422dda81370 Called only in the @formats attribute of JSV.FormatValidator.Default, evaluated when lib compiles, before coverage starts
 
 lib/jsv/format_validator/default/optional/hostname.ex
-:33        65ddf26c6b7a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:39-45     5c489b196ceb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:62-67     488263a15d4b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:33        65ddf26c6b7a Total length check for idna 6.x/7.x, which the :idna requirement allows (hackney 1.x pins idna 6.1); the locked idna 8 exits on names over 253 chars before this line
+:39-45     5c489b196ceb Fallbacks for idna 6.x/7.x, which the :idna requirement allows: they accept empty labels and raise FunctionClauseError on malformed punycode (xn--, xn--X); the locked idna 8 exits on both inside :idna
+:62-67     488263a15d4b Label checks for idna 6.x/7.x, which the :idna requirement allows: those versions return empty labels from to_ascii; the locked idna 8 exits on empty, hyphenated and over-63-char labels, and coverage runs on idna 8 only
 
 lib/jsv/format_validator/default/optional/uuid.ex
 :5         bc4f49cf8720 Guard expanded when lib compiles, before coverage starts
