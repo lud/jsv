@@ -102,11 +102,7 @@ lib/jsv/resolver/httpc.ex
 :338       537667a033da Runs only when neither HOME nor XDG_CACHE_HOME is set, and unsetting them would affect the other tests running in the same VM
 
 lib/jsv/resolver/local.ex
-:107       cff56cd73033 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:118       1224d717ddd2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:210       0d4f926f124e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:253-256   7823f9be03b0 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-:301       92fdbf12eb58 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:107       cff56cd73033 Raises at compile time when a module author writes use JSV.Resolver.Local without the :source option; an author mistake, deliberately left untested
 
 lib/jsv/schema.ex
 :243-251   9a56dcf1bdc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason

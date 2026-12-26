@@ -129,6 +129,40 @@ defmodule JSV.Resolver.LocalTest do
       assert {:normal, schema_3} == NestedListSource.resolve("test://schema-3/", [])
     end
 
+    test "a file source without the .json extension is ignored" do
+      json_schema = %{"$id" => "test://json-file/", "type" => "object"}
+      txt_schema = %{"$id" => "test://txt-file/", "type" => "object"}
+
+      dir =
+        generate_dir(%{
+          "schema.json" => Codec.format!(json_schema),
+          "schema.txt" => Codec.format!(txt_schema)
+        })
+
+      json_file = Path.join(dir, "schema.json")
+      txt_file = Path.join(dir, "schema.txt")
+
+      defmodule NonJsonFileSource do
+        use JSV.Resolver.Local, source: [json_file, txt_file]
+      end
+
+      assert ["test://json-file/"] == NonJsonFileSource.resolvable_ids()
+    end
+
+    test "the debug option prints the loaded schema ids" do
+      file = generate_file(Codec.format!(%{"$id" => "test://debug-schema/", "type" => "object"}))
+
+      out =
+        capture_io(fn ->
+          defmodule DebugSource do
+            use JSV.Resolver.Local, source: file, debug: true
+          end
+        end)
+
+      assert out =~ "test://debug-schema/"
+      assert ["test://debug-schema/"] == __MODULE__.DebugSource.resolvable_ids()
+    end
+
     test "using attribute or variables in macros" do
       schema_1 = %{"$id" => "test://schema-1/", "type" => "object"}
       schema_2 = %{"$id" => "test://schema-2/", "type" => "string"}
