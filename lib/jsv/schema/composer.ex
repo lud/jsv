@@ -170,8 +170,8 @@ defmodule JSV.Schema.Composer do
 
   @doc """
   Defines a JSON Schema with `required: keys` or adds the given `keys` if the
-  [base schema](JSV.Schema.html#merge/2) already has a `:required`
-  definition.
+  base schema already has a `:required` definition. See `JSV.Schema.merge/2` for
+  the supported base schemas.
 
   Existing required keys are preserved.
 

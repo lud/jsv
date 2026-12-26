@@ -1240,9 +1240,8 @@ defmodule JSV do
   defining your own cast functions.
 
   This documentation assumes the following module is defined. Note that
-  `JSV.Schema` provides several [predefined cast
-  functions](JSV.Schema.html#schema-casters), including an [existing atom
-  cast](JSV.Schema.html#string_to_existing_atom/0).
+  `JSV.Schema.Helpers` provides several schema presets with predefined casts,
+  including `JSV.Schema.Helpers.string_to_existing_atom/1`.
 
   ```elixir
   defmodule MyApp.Cast do

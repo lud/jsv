@@ -1,99 +1,174 @@
 +++
-version = 1
+version = 2
 format = "lcov"
 report = "cover/lcov.info"
 coverage_command = "flock . mix coveralls.lcov"
 +++
 
-lib/jsv.ex:562-573 9b8fc2832eba Only called for the error message of ordered encoding on OTP before 27.1, and the tests run on a later OTP
-lib/jsv.ex:1129 0893bc6cc4db Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv.ex:1146 375fe2d01f3d Guard of the defcast macros, expanded when lib compiles, before coverage starts
-lib/jsv.ex:1367-1372 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib compiles, before coverage starts
-lib/jsv.ex:1384-1389 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
-lib/jsv.ex:1414-1421 acb3ad7e1962 Generates the defcast helpers of defcast_module(:skip), used only by JSV.Cast, which compiles before coverage starts
-lib/jsv.ex:1488-1490 6a2ee6b8e98c Before-compile hook of defcast_module, used only by JSV.Cast, which compiles before coverage starts
-lib/jsv.ex:1530 72bd58ceb71e Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1541 81d5f859458d Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1554 f354e5e85fba Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1561 a2265fcf97d8 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1577 02009c6ca7b2 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1584 6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv.ex:1596 b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/builder.ex:69-104 c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/builder.ex:455 dc8a936a33c8 Fails the build when a vocabulary handle_keyword/4 returns an invalid value, a vocabulary author mistake that is not worth a test
-lib/jsv/cast.ex:53 fcc0db3e3835 Float.parse/1 raises on overflow only before Elixir 1.20, and coverage runs on a later Elixir
-lib/jsv/debanger.ex:4-127 c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
-lib/jsv/error_formatter.ex:77 0374c69342f4 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/error_formatter.ex:98 2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/error_formatter.ex:164 a82c58c2603a Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/error_formatter.ex:172 30431b113c06 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/error_formatter.ex:188-192 2237baa8bacc Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/error_formatter.ex:249-253 0c271b38bf70 Raises on an invalid annotation returned by a vocabulary format_error, a vocabulary mistake that is not worth a test
-lib/jsv/error_formatter.ex:291 d612298323a2 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/error_formatter.ex:330-355 8c5ccd34b9f8 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/format_validator/default.ex:139 5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/format_validator/default/optional.ex:7-8 b422dda81370 Called only in the @formats attribute of JSV.FormatValidator.Default, evaluated when lib compiles, before coverage starts
-lib/jsv/format_validator/default/optional/hostname.ex:33 65ddf26c6b7a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/format_validator/default/optional/hostname.ex:39-45 5c489b196ceb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/format_validator/default/optional/hostname.ex:62-67 488263a15d4b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/format_validator/default/optional/uuid.ex:5 bc4f49cf8720 Guard expanded when lib compiles, before coverage starts
-lib/jsv/helpers/enum_ext.ex:15 fa14eb78938b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/helpers/opts_validator.ex:78 341e7bbe5bd1 Raises on an invalid option, a caller mistake that is not worth a test
-lib/jsv/helpers/traverse.ex:116 7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/helpers/traverse.ex:137 fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver.ex:526 8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
-lib/jsv/resolver/embedded/draft202012/meta/applicator.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/content.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/core.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/format_annotation.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/format_assertion.ex:8-9 e35f9bb3d728 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/meta_data.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/unevaluated.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/meta/validation.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft202012/schema.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/embedded/draft7/schema.ex:8 835746840dc6 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/resolver/httpc.ex:338 537667a033da Runs only when neither HOME nor XDG_CACHE_HOME is set, and unsetting them would affect the other tests running in the same VM
-lib/jsv/resolver/local.ex:107 cff56cd73033 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/local.ex:118 1224d717ddd2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/local.ex:210 0d4f926f124e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/local.ex:253-256 7823f9be03b0 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/resolver/local.ex:301 92fdbf12eb58 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:243-251 9a56dcf1bdc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:348 24e0e20867f6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:384 644f40e01bb2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:481 4bb3c2856864 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:766 570b2aef08c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:788 23a71b5ce174 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:795 f40dc8cc945d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema.ex:981 029233330061 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema/helpers.ex:453 4a9454b0cc28 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema/helpers.ex:468 09c3b9134b76 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/schema/helpers_compiler.ex:5-51 5b916adedc76 Macros used only by JSV.Schema.Helpers, expanded when lib compiles, before coverage starts
-lib/jsv/struct_support.ex:51 2ae940bd007d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/struct_support.ex:159 ea4be2f5117a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/struct_support.ex:198 c8f93fab8960 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/struct_support.ex:274 2fe7736a75f8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/struct_support.ex:310 a8a233a150f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:241 f555a6ddfcc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:255 5df4bd59d56a Raises when the function given to Validator.reduce/4 returns an invalid value, a vocabulary author mistake that is not worth a test
-lib/jsv/validator.ex:275 c10d8b9bb18c Raises when a vocabulary validate/3 returns an invalid value, a vocabulary author mistake that is not worth a test
-lib/jsv/validator.ex:365 934cc8c9318f Deprecated function, kept for backward compatibility until its removal
-lib/jsv/validator.ex:400 f2a29c18bf79 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/validator.ex:419 5ae1c8a96c52 Deprecated function, kept for backward compatibility until its removal
-lib/jsv/validator.ex:648 3263f9f7ed91 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/validator.ex:804 7b9a4b2d1348 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/validator.ex:817 79d879c651f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
-lib/jsv/vocabulary.ex:108-113 5d64378e81f3 Priority :internal is used only by lib vocabularies, which compile before coverage starts
-lib/jsv/vocabulary.ex:134 d34c7c9157c6 Placeholder used temporarily while writing a vocabulary, no committed module uses it
-lib/jsv/vocabulary.ex:183 ab3528e55bd6 Guard form of take_keyword, used only by lib vocabularies, which compile before coverage starts
-lib/jsv/vocabulary.ex:241-309 b3981446e4e5 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-lib/jsv/vocabulary/cast.ex:104-107 9e1b343d8c25 Raises when a custom __jsv__/2 returns an unexported handler with an explicit arity, a vocabulary author mistake that is not worth a test
-lib/jsv/vocabulary/cast.ex:293-295 f8f8e841993b Debugging helper, called only when its call in call_cast_rescue/4 is uncommented during a debugging session
-lib/jsv/vocabulary/v202012/content.ex:29 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v202012/format.ex:101 80b0146d726a Raises when a custom format validator validate_cast/2 returns an invalid value, a format validator author mistake that is not worth a test
-lib/jsv/vocabulary/v202012/meta_data.ex:18-19 2395fa9c5855 Annotation-only keywords that never change a validation result; the JSON-Schema-Test-Suite has no cases for them, and a test could only check that the schema builds
-lib/jsv/vocabulary/v202012/meta_data.ex:32 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v7/content.ex:14 18b0a3163254 contentSchema is not a Draft 7 keyword, and the content vocabulary validates nothing yet, so ignoring it changes no result; it keeps a future content implementation from applying contentSchema to Draft 7 schemas
-lib/jsv/vocabulary/v7/content.ex:24 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/vocabulary/v7/meta_data.ex:21 de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
-lib/jsv/warnings.ex:42 b36f4742e630 Accepts an explicit nil :stacktrace option, which behaves like the option left out; not worth a test
+lib/jsv.ex
+:562-573   9b8fc2832eba Only called for the error message of ordered encoding on OTP before 27.1, and the tests run on a later OTP
+:1129      0893bc6cc4db Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:1146      375fe2d01f3d Guard of the defcast macros, expanded when lib compiles, before coverage starts
+:1366-1371 df9aa90593c4 Macro used only by JSV.Cast, expanded when lib compiles, before coverage starts
+:1383-1388 2996723fb97e Runs while JSV.Cast compiles, before coverage starts. No module gives defcast_module a string alias
+:1413-1420 acb3ad7e1962 Generates the defcast helpers of defcast_module(:skip), used only by JSV.Cast, which compiles before coverage starts
+:1487-1489 6a2ee6b8e98c Before-compile hook of defcast_module, used only by JSV.Cast, which compiles before coverage starts
+:1529      72bd58ceb71e Raises on an invalid option, a caller mistake that is not worth a test
+:1540      81d5f859458d Raises on an invalid option, a caller mistake that is not worth a test
+:1553      f354e5e85fba Raises on an invalid option, a caller mistake that is not worth a test
+:1560      a2265fcf97d8 Raises on an invalid option, a caller mistake that is not worth a test
+:1576      02009c6ca7b2 Raises on an invalid option, a caller mistake that is not worth a test
+:1583      6776ea4354e1 Raises on an invalid option, a caller mistake that is not worth a test
+:1595      b56b95900a59 Raises on an invalid option, a caller mistake that is not worth a test
+
+lib/jsv/builder.ex
+:69-104    c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
+:455       dc8a936a33c8 Fails the build when a vocabulary handle_keyword/4 returns an invalid value, a vocabulary author mistake that is not worth a test
+
+lib/jsv/cast.ex
+:53        fcc0db3e3835 Float.parse/1 raises on overflow only before Elixir 1.20, and coverage runs on a later Elixir
+
+lib/jsv/debanger.ex
+:4-127     c67423cf9465 Macros used only by the JSV module, expanded when lib compiles, before coverage starts
+
+lib/jsv/error_formatter.ex
+:77        0374c69342f4 Deprecated function, kept for backward compatibility until its removal
+:98        2b2a3fcb5e98 Deprecated function, kept for backward compatibility until its removal
+:164       a82c58c2603a Raises on an invalid option, a caller mistake that is not worth a test
+:172       30431b113c06 Raises on an invalid option, a caller mistake that is not worth a test
+:188-192   2237baa8bacc Raises on an invalid option, a caller mistake that is not worth a test
+:249-253   0c271b38bf70 Raises on an invalid annotation returned by a vocabulary format_error, a vocabulary mistake that is not worth a test
+:291       d612298323a2 Deprecated function, kept for backward compatibility until its removal
+:330-355   8c5ccd34b9f8 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/format_validator/default.ex
+:139       5883fead8298 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/format_validator/default/optional.ex
+:7-8       b422dda81370 Called only in the @formats attribute of JSV.FormatValidator.Default, evaluated when lib compiles, before coverage starts
+
+lib/jsv/format_validator/default/optional/hostname.ex
+:33        65ddf26c6b7a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:39-45     5c489b196ceb Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:62-67     488263a15d4b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/format_validator/default/optional/uuid.ex
+:5         bc4f49cf8720 Guard expanded when lib compiles, before coverage starts
+
+lib/jsv/helpers/enum_ext.ex
+:15        fa14eb78938b Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/helpers/opts_validator.ex
+:78        341e7bbe5bd1 Raises on an invalid option, a caller mistake that is not worth a test
+
+lib/jsv/helpers/traverse.ex
+:116       7ddcb401bd6d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:137       fbebcaf4cb65 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/resolver.ex
+:526       8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
+
+lib/jsv/resolver/embedded/draft202012/meta/applicator.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/content.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/core.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/format_annotation.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/format_assertion.ex
+:8-9       e35f9bb3d728 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/meta_data.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/unevaluated.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/meta/validation.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft202012/schema.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/embedded/draft7/schema.ex
+:8         835746840dc6 Deprecated function, kept for backward compatibility until its removal
+
+lib/jsv/resolver/httpc.ex
+:338       537667a033da Runs only when neither HOME nor XDG_CACHE_HOME is set, and unsetting them would affect the other tests running in the same VM
+
+lib/jsv/resolver/local.ex
+:107       cff56cd73033 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:118       1224d717ddd2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:210       0d4f926f124e Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:253-256   7823f9be03b0 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:301       92fdbf12eb58 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/schema.ex
+:243-251   9a56dcf1bdc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:348       24e0e20867f6 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:384       644f40e01bb2 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:481       4bb3c2856864 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:766       570b2aef08c8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:788       23a71b5ce174 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:795       f40dc8cc945d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:981       029233330061 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/schema/helpers.ex
+:453       4a9454b0cc28 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:468       09c3b9134b76 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/schema/helpers_compiler.ex
+:5-51      5b916adedc76 Macros used only by JSV.Schema.Helpers, expanded when lib compiles, before coverage starts
+
+lib/jsv/struct_support.ex
+:51        2ae940bd007d Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:159       ea4be2f5117a Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:198       c8f93fab8960 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:274       2fe7736a75f8 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:310       a8a233a150f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/validator.ex
+:241       f555a6ddfcc7 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:255       5df4bd59d56a Raises when the function given to Validator.reduce/4 returns an invalid value, a vocabulary author mistake that is not worth a test
+:275       c10d8b9bb18c Raises when a vocabulary validate/3 returns an invalid value, a vocabulary author mistake that is not worth a test
+:365       934cc8c9318f Deprecated function, kept for backward compatibility until its removal
+:400       f2a29c18bf79 Deprecated function, kept for backward compatibility until its removal
+:419       5ae1c8a96c52 Deprecated function, kept for backward compatibility until its removal
+:648       3263f9f7ed91 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+:804       7b9a4b2d1348 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
+:817       79d879c651f1 Baseline: uncovered before excuse was set up, to test, remove or excuse with its own reason
+
+lib/jsv/vocabulary.ex
+:108-113   5d64378e81f3 Priority :internal is used only by lib vocabularies, which compile before coverage starts
+:134       d34c7c9157c6 Placeholder used temporarily while writing a vocabulary, no committed module uses it
+:183       ab3528e55bd6 Guard form of take_keyword, used only by lib vocabularies, which compile before coverage starts
+:241-309   b3981446e4e5 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
+
+lib/jsv/vocabulary/cast.ex
+:104-107   9e1b343d8c25 Raises when a custom __jsv__/2 returns an unexported handler with an explicit arity, a vocabulary author mistake that is not worth a test
+:293-295   f8f8e841993b Debugging helper, called only when its call in call_cast_rescue/4 is uncommented during a debugging session
+
+lib/jsv/vocabulary/v202012/content.ex
+:29        de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
+
+lib/jsv/vocabulary/v202012/format.ex
+:101       80b0146d726a Raises when a custom format validator validate_cast/2 returns an invalid value, a format validator author mistake that is not worth a test
+
+lib/jsv/vocabulary/v202012/meta_data.ex
+:18-19     2395fa9c5855 Annotation-only keywords that never change a validation result; the JSON-Schema-Test-Suite has no cases for them, and a test could only check that the schema builds
+:32        de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
+
+lib/jsv/vocabulary/v7/content.ex
+:14        18b0a3163254 contentSchema is not a Draft 7 keyword, and the content vocabulary validates nothing yet, so ignoring it changes no result; it keeps a future content implementation from applying contentSchema to Draft 7 schemas
+:24        de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
+
+lib/jsv/vocabulary/v7/meta_data.ex
+:21        de37475c7526 Required by the vocabulary behaviour, never called because finalize_validators/1 returns :ignore
+
+lib/jsv/warnings.ex
+:42        b36f4742e630 Accepts an explicit nil :stacktrace option, which behaves like the option left out; not worth a test

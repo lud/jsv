@@ -341,7 +341,7 @@ defmodule JSV.Schema do
     Enum.into(attributes, Map.new(list))
   end
 
-  @deprecated "Use `JSV.Schema.Composer.merge/2`."
+  @deprecated "Use `JSV.Schema.merge/2`."
   @doc false
   @spec override(merge_base, attributes) :: schema
   def override(merge_base, values) do
