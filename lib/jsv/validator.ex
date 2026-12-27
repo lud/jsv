@@ -233,7 +233,7 @@ defmodule JSV.Validator do
     list
   end
 
-  defp reduce_list(map) when is_map(map) do
+  defp reduce_list(map) when is_map(map) and not is_struct(map) do
     :maps.to_list(map)
   end
 
@@ -624,8 +624,12 @@ defmodule JSV.Validator do
     append_schema_path(parent_schema_path, add_eval_path)
   end
 
-  defp append_eval_path(eval_path, add_eval_path) when is_list(add_eval_path) do
-    :lists.flatten(add_eval_path, eval_path)
+  defp append_eval_path(eval_path, [h | t]) do
+    append_eval_path(append_eval_path(eval_path, h), t)
+  end
+
+  defp append_eval_path(eval_path, []) do
+    eval_path
   end
 
   defp append_eval_path(eval_path, segment) do
@@ -645,7 +649,7 @@ defmodule JSV.Validator do
   end
 
   defp append_schema_path(schema_path, [h | t]) do
-    append_schema_path(t, append_schema_path(schema_path, h))
+    append_schema_path(append_schema_path(schema_path, h), t)
   end
 
   defp append_schema_path(schema_path, []) do

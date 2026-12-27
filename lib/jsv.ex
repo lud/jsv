@@ -336,8 +336,9 @@ defmodule JSV do
 
   See `JSV.ErrorFormatter.normalize_error/2` for options.
 
-  When used without the `:atoms` keys option, a normalized error will correspond
-  to the JSON schema returned by `error_schema/0`.
+  Errors are normalized with atom keys by default, for backward compatibility.
+  With the `keys: :strings` option, a normalized error is valid against the
+  JSON schema returned by `error_schema/0`.
   """
   @doc group: @doc_group
   @spec normalize_error(ValidationError.t() | Validator.context() | [Validator.Error.t()], keyword) :: map()

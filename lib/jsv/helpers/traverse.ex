@@ -110,13 +110,8 @@ defmodule JSV.Helpers.Traverse do
     walk(data, acc, context, descend, fun)
   rescue
     e in ArgumentError ->
-      stack =
-        case __STACKTRACE__ do
-          [h | t] -> [h | filter_stacktrace(t)]
-          other -> other
-        end
-
-      reraise e, stack
+      [h | t] = __STACKTRACE__
+      reraise e, [h | filter_stacktrace(t)]
   end
 
   # Remove the traverse numerous stacktraces except the topmost

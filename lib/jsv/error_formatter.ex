@@ -130,7 +130,8 @@ defmodule JSV.ErrorFormatter do
     normalized errors maps.
 
     While truly "normalized" JSON data should not have atom keys, this option
-    defaults to :atoms for backward compatibility reasons.
+    defaults to :atoms for backward compatibility reasons. With `:strings`, the
+    normalized error is valid against the schema returned by `error_schema/0`.
 
   * `:min_error_level` (integer) - Drops the errors whose level is below the
     given value, as well as the error units left without any error. See the

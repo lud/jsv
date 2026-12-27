@@ -44,6 +44,82 @@ defmodule JSV.CustomVocabulariesTest do
     end
   end
 
+  defmodule ListEvalPathVocabulary do
+    use JSV.Vocabulary, priority: 300
+
+    @impl true
+    def init_validators(_) do
+      []
+    end
+
+    @impl true
+    take_keyword :"x-nested", subschema, acc, builder, _ do
+      take_sub(:"x-nested", subschema, acc, builder)
+    end
+
+    ignore_any_keyword()
+
+    @impl true
+    def finalize_validators([]) do
+      :ignore
+    end
+
+    def finalize_validators(validators) do
+      validators
+    end
+
+    @impl true
+    def validate(data, [{:"x-nested", subschema}], vctx) do
+      case Validator.validate_detach(data, [:"x-nested", :inner], subschema, vctx) do
+        {:ok, data, sub_vctx} -> {:ok, data, Validator.merge_tracked(vctx, sub_vctx)}
+        {:error, sub_vctx} -> {:error, Validator.with_error(vctx, :nested, data, errors: sub_vctx.errors)}
+      end
+    end
+
+    @impl true
+    def format_error(:nested, %{errors: errors}, _data) do
+      %{message: "value must be valid against the x-nested schema", annots: errors}
+    end
+  end
+
+  defmodule NotInVocabulary do
+    use JSV.Vocabulary, priority: 300
+
+    @impl true
+    def init_validators(_) do
+      []
+    end
+
+    @impl true
+    take_keyword :"x-not-in", values, acc, builder, _ do
+      {[{:"x-not-in", values} | acc], builder}
+    end
+
+    ignore_any_keyword()
+
+    @impl true
+    def finalize_validators([]) do
+      :ignore
+    end
+
+    def finalize_validators(validators) do
+      validators
+    end
+
+    @impl true
+    def validate(data, [{:"x-not-in", values}], vctx) do
+      Validator.reduce(MapSet.new(values), data, vctx, fn
+        value, data, vctx when value == data -> {:error, Validator.with_error(vctx, :"x-not-in", data, [])}
+        _, data, vctx -> {:ok, data, vctx}
+      end)
+    end
+
+    @impl true
+    def format_error(:"x-not-in", _, _data) do
+      "value is forbidden"
+    end
+  end
+
   defmodule ReportErrorsVocabulary do
     use JSV.Vocabulary, priority: 900
 
@@ -151,6 +227,32 @@ defmodule JSV.CustomVocabulariesTest do
 
       assert %{details: [%{errors: [%{kind: :reject, message: "value must not be valid against the x-reject schema"}]}]} =
                JSV.normalize_error(err, keys: :atoms)
+    end
+  end
+
+  describe "validator helpers" do
+    test "validate_detach/4 appends a list of eval path segments in order" do
+      root =
+        JSV.build!(%{"x-nested" => %{"type" => "integer"}},
+          vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/content" => ListEvalPathVocabulary}
+        )
+
+      assert {:ok, 1} = JSV.validate(1, root)
+      assert {:error, err} = JSV.validate("not an integer", root)
+
+      assert %{details: [%{errors: [%{kind: :nested, details: [%{evaluationPath: "#/x-nested/inner"}]}]}]} =
+               JSV.normalize_error(err)
+    end
+
+    test "reduce/4 iterates the items of a struct enumerable" do
+      root =
+        JSV.build!(%{"x-not-in" => ["a", "a", "b"]},
+          vocabularies: %{"https://json-schema.org/draft/2020-12/vocab/content" => NotInVocabulary}
+        )
+
+      assert {:ok, "c"} = JSV.validate("c", root)
+      assert {:error, %JSV.ValidationError{}} = JSV.validate("a", root)
+      assert {:error, %JSV.ValidationError{}} = JSV.validate("b", root)
     end
   end
 
