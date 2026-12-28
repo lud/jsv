@@ -236,6 +236,7 @@ defmodule JSV.BuilderTest do
 
     test "nested schema can reference another schema in the document" do
       document = %{
+        "$schema" => "http://json-schema.org/draft-07/schema#",
         "schemas" => %{
           "integer" => %{
             "$id" => "#integer",

@@ -187,8 +187,21 @@ defmodule JSV.ResolverTest do
       }
 
       assert {:error, %JSV.BuildError{} = err} = JSV.build(raw)
-      assert Exception.message(err) =~ "must be a URI with no fragment or a bare plain-name anchor"
-      assert Exception.message(err) =~ "https://example.test/with-fragment#/section"
+      message = Exception.message(err)
+      assert message =~ "must be a URI with no fragment"
+      assert message =~ "$anchor"
+      assert message =~ ~s("#name")
+      assert message =~ "draft-07"
+      assert message =~ "https://example.test/with-fragment#/section"
+    end
+
+    test "a bare JSON pointer fragment in $id is rejected, in a subschema (draft 7)" do
+      raw = %{
+        "$schema" => "http://json-schema.org/draft-07/schema#",
+        "properties" => %{"a" => %{"$id" => "#/properties/a", "type" => "integer"}}
+      }
+
+      assert {:error, %JSV.BuildError{reason: {:invalid_id_fragment, "#/properties/a"}}} = JSV.build(raw)
     end
 
     test "a plain-name fragment combined with a base URI in $id is rejected" do
@@ -201,7 +214,11 @@ defmodule JSV.ResolverTest do
       }
 
       assert {:error, %JSV.BuildError{} = err} = JSV.build(raw)
-      assert Exception.message(err) =~ "must be a URI with no fragment or a bare plain-name anchor"
+      message = Exception.message(err)
+      assert message =~ "must be a URI with no fragment"
+      assert message =~ "$anchor"
+      assert message =~ ~s("#name")
+      assert message =~ "draft-07"
     end
 
     test "a bare plain-name fragment $id anchor is reachable through a $ref to the base URI + anchor (draft 7)" do
@@ -210,21 +227,6 @@ defmodule JSV.ResolverTest do
         "$id" => "https://example.test/root",
         "allOf" => [%{"$ref" => "https://example.test/root#section"}],
         "definitions" => %{"A" => %{"$id" => "#section", "type" => "integer"}}
-      }
-
-      assert {:ok, root} = JSV.build(raw)
-      assert {:ok, 1} = JSV.validate(1, root)
-      assert {:error, _} = JSV.validate("nope", root)
-    end
-
-    test "a bare plain-name fragment $id anchor works on draft 2020-12 too" do
-      # 2020-12 normally uses $anchor, but no official test forbids the draft-7
-      # "#name" form, so we accept it across drafts for a single code path.
-      raw = %{
-        "$schema" => "https://json-schema.org/draft/2020-12/schema",
-        "$id" => "https://example.test/root-2020",
-        "allOf" => [%{"$ref" => "https://example.test/root-2020#section"}],
-        "$defs" => %{"A" => %{"$id" => "#section", "type" => "integer"}}
       }
 
       assert {:ok, root} = JSV.build(raw)
@@ -397,6 +399,24 @@ defmodule JSV.ResolverTest do
       assert {:error, _} = JSV.validate(%{"$anchor" => "not-an-int"}, root)
     end
 
+    test "a $ref with a JSON pointer finds a property next to a property named '$id'" do
+      schema = %{
+        "properties" => %{
+          "$id" => %{"type" => "string"},
+          "a" => %{"type" => "integer"},
+          "b" => %{"$ref" => "#/properties/a"}
+        }
+      }
+
+      assert {:ok, root} = JSV.build(schema)
+      assert {:ok, _} = JSV.validate(%{"b" => 1}, root)
+      assert {:error, _} = JSV.validate(%{"b" => "hello"}, root)
+    end
+
+    test "a null '$id' in a map under an unknown keyword builds without error" do
+      assert {:ok, _} = JSV.build(%{"x-meta" => %{"$id" => nil}})
+    end
+
     test "$defs entry named '$id' builds without error" do
       schema = %{
         "$defs" => %{
@@ -410,32 +430,12 @@ defmodule JSV.ResolverTest do
   end
 
   describe "anchor duplicate detection" do
-    test ~s(same subschema with both $id => "#foo" and $anchor => "foo" fails with a duplicate) do
-      # Both $id => "#foo" (converted to anchor "foo") and $anchor => "foo"
-      # register the same {:anchor, :root, "foo"} key, causing a duplicate.
-      #
-      # This test fixes the behaviour as undesirable schema structure, though
-      # technically the duplicates resolve to the same thing and would be parsed
-      # the same (an :anchor tuple).
-
-      document = %{
-        "$defs" => %{
-          "myschema" => %{"$id" => "#foo", "$anchor" => "foo", "type" => "integer"}
-        },
-        "type" => "object"
-      }
-
-      assert {:error, %JSV.BuildError{reason: {:duplicate_resolution, {:anchor, :root, "foo"}}}} =
-               JSV.build(document)
-    end
-
     test "two subschemas registering the same anchor name fail with a duplicate" do
-      # One uses $id => "#foo" (converted to anchor "foo"), the other $anchor => "foo".
       # Both land on {:anchor, :root, "foo"} with different raw schemas.
       document = %{
         "$defs" => %{
-          "with_id" => %{"$id" => "#foo", "type" => "integer"},
-          "with_anchor" => %{"$anchor" => "foo", "type" => "string"}
+          "integer" => %{"$anchor" => "foo", "type" => "integer"},
+          "string" => %{"$anchor" => "foo", "type" => "string"}
         },
         "type" => "object"
       }

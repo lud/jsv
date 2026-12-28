@@ -350,19 +350,12 @@ defmodule JSV.Builder do
   @spec build_sub!(JSV.normal_schema(), [path_segment()], t, keyword) :: {Validator.validator(), t} | {:error, term}
   def build_sub!(raw_schema, add_rev_path, builder, opts \\ [])
 
-  def build_sub!(%{"$id" => id}, _add_rev_path, builder, _opts) do
-    case RNS.derive(builder.ns, id) do
-      {:ok, key} -> {{:alias_of, key}, stage_build(builder, key)}
-      {:error, reason} -> fail(builder, reason, :deriving_namespace)
-    end
-  end
-
   def build_sub!(raw_schema, add_rev_path, builder, opts) when is_map(raw_schema) when is_boolean(raw_schema) do
-    new_rev_path = add_rev_path ++ builder.current_rev_path
-
-    with_current_path(builder, new_rev_path, fn builder ->
-      do_build_sub(raw_schema, new_rev_path, builder, opts)
-    end)
+    if Resolver.starts_resource?(raw_schema) do
+      build_alias(raw_schema, builder)
+    else
+      build_in_place(raw_schema, add_rev_path, builder, opts)
+    end
   end
 
   def build_sub!(other, add_rev_path, builder, _opts) do
@@ -371,6 +364,21 @@ defmodule JSV.Builder do
       {:invalid_sub_schema, JSV.ErrorFormatter.format_schema_path(add_rev_path ++ builder.current_rev_path), other},
       :building_subschema
     )
+  end
+
+  defp build_alias(%{"$id" => id}, builder) do
+    case RNS.derive(builder.ns, id) do
+      {:ok, key} -> {{:alias_of, key}, stage_build(builder, key)}
+      {:error, reason} -> fail(builder, reason, :deriving_namespace)
+    end
+  end
+
+  defp build_in_place(raw_schema, add_rev_path, builder, opts) do
+    new_rev_path = add_rev_path ++ builder.current_rev_path
+
+    with_current_path(builder, new_rev_path, fn builder ->
+      do_build_sub(raw_schema, new_rev_path, builder, opts)
+    end)
   end
 
   defp do_build_sub(raw_schema, rev_path, builder, _opts) when is_map(raw_schema) do

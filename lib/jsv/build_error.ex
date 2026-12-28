@@ -36,8 +36,8 @@ defmodule JSV.BuildError do
   end
 
   defp format_reason({:invalid_id_fragment, id}, _) do
-    "invalid $id #{inspect(id)}, an $id must be a URI with no fragment or a bare " <>
-      "plain-name anchor such as \"#name\""
+    "invalid $id #{inspect(id)}, an $id must be a URI with no fragment or, in draft-07 only, " <>
+      "just a fragment such as \"#name\". Later drafts use $anchor to name a subschema"
   end
 
   defp format_reason({:invalid_id, id}, _) do

@@ -272,6 +272,27 @@ defmodule JSV.RefTest do
     end
   end
 
+  describe "draft-07 nested $id with sibling $ref, in a root without $id" do
+    test "the $ref targets the root, not the subschema with the $id" do
+      schema = %{
+        "$schema" => "http://json-schema.org/draft-07/schema#",
+        "properties" => %{
+          "a" => %{
+            "$id" => "http://example.com/a",
+            "$ref" => "#/definitions/foo",
+            "definitions" => %{"foo" => %{"type" => "integer"}}
+          }
+        },
+        "definitions" => %{"foo" => %{"type" => "string"}}
+      }
+
+      root = JSV.build!(schema)
+
+      assert {:ok, _} = JSV.validate(%{"a" => "hello"}, root)
+      assert {:error, _} = JSV.validate(%{"a" => 1}, root)
+    end
+  end
+
   # Expected outcomes verified against python-jsonschema 4.26 (and Ajv for
   # cases 1-4 - Ajv diverges from the spec on cases 5 & 6).
   describe "draft-07 $id and $ref edge cases" do

@@ -101,7 +101,7 @@ defmodule JSV do
     stacktrace: nil
   }
 
-  @type normal_schema :: boolean() | %{binary => normal_schema() | [normal_schema()]}
+  @type normal_schema :: boolean() | %{binary => JSV.Schema.schema_data()}
 
   @typedoc """
   A schema in native JSV/Elixir terms: maps with atoms, structs, and module.
@@ -1679,9 +1679,10 @@ defmodule JSV do
   end
 
   defp schema_to_key(raw_schema) do
-    case Map.get(raw_schema, "$id", :root) do
-      root_ns when is_binary(root_ns) or :root == root_ns -> ^root_ns = Key.of(root_ns)
-      other -> raise BuildError.of({:invalid_id, other}, {__MODULE__, :build, 2}, "#")
+    if Resolver.starts_resource?(raw_schema) do
+      Key.of(raw_schema["$id"])
+    else
+      :root
     end
   end
 

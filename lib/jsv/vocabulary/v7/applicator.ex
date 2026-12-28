@@ -70,8 +70,7 @@ defmodule JSV.Vocabulary.V7.Applicator do
   # draft-7 supports items as a map or an array (which was replaced by prefix
   # items). This clause is for array.
   defp validate_keyword({:jsv@array, {items_schemas, additional_items_schema}}, data, vctx)
-       when is_list(items_schemas) and (is_map(additional_items_schema) or is_nil(additional_items_schema)) and
-              is_list(data) do
+       when is_list(items_schemas) and is_list(data) do
     zipped = Fallback.zip_items(data, items_schemas, :items_as_prefix, additional_items_schema, :additionalItems)
     {validated_items, vctx} = Fallback.validate_items(zipped, vctx, __MODULE__)
     Validator.return(validated_items, vctx)

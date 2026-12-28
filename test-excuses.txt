@@ -23,7 +23,7 @@ lib/jsv.ex
 
 lib/jsv/builder.ex
 :69-104    c2ef13a648e6 Macros used only by lib vocabularies, expanded when lib compiles, before coverage starts
-:455       dc8a936a33c8 Fails the build when a vocabulary handle_keyword/4 returns an invalid value, a vocabulary author mistake that is not worth a test
+:463       dc8a936a33c8 Fails the build when a vocabulary handle_keyword/4 returns an invalid value, a vocabulary author mistake that is not worth a test
 
 lib/jsv/cast.ex
 :53        fcc0db3e3835 Float.parse/1 raises on overflow only before Elixir 1.20, and coverage runs on a later Elixir
@@ -59,7 +59,7 @@ lib/jsv/helpers/traverse.ex
 :132       fbebcaf4cb65 Runs only when no JSV.Helpers.Traverse frame remains below the raising frame, which needs a callback raising from a non-Traverse call chain deeper than the stacktrace depth, and the test suite sets stacktrace_depth: 64
 
 lib/jsv/resolver.ex
-:526       8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
+:525       8ef4cca8a25a Raises when a custom resolver resolve/2 returns an invalid value, a resolver author mistake that is not worth a test
 
 lib/jsv/resolver/embedded/draft202012/meta/applicator.ex
 :8         835746840dc6 Deprecated function, kept for backward compatibility until its removal

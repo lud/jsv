@@ -5,6 +5,8 @@ defmodule JSV.Resolver do
   alias JSV.RNS
   alias JSV.Schema
 
+  @draft7_core_vocabulary "https://json-schema.org/draft-07/--fallback--vocab/core"
+
   @moduledoc """
   A behaviour describing the implementation of a [guides/build/custom resolver.
   Resolves remote resources when building a JSON schema.
@@ -61,6 +63,24 @@ defmodule JSV.Resolver do
   @opaque t :: %__MODULE__{}
   @type resolvable :: Key.ns() | Key.pointer() | Ref.t()
 
+  # Whether the $id of a schema starts a new schema resource. A fragment-only
+  # $id does not: it leaves the schema in the resource that contains it. Nor does
+  # a value that is not a string, as found in a map of properties or in free data
+  # under an unknown keyword.
+  @doc false
+  @spec starts_resource?(term) :: boolean
+  def starts_resource?(%{"$id" => "#" <> _}) do
+    false
+  end
+
+  def starts_resource?(%{"$id" => id}) when is_binary(id) do
+    true
+  end
+
+  def starts_resource?(_) do
+    false
+  end
+
   @doc """
   Returns a new resolver, with the given behaviour implementations, and a
   default meta-schema URL to use with schemas that do not declare a `$schema`
@@ -101,10 +121,9 @@ defmodule JSV.Resolver do
 
   defp do_resolve(rsv, resolvable) do
     with {:ok, raw_schema, rsv} <- ensure_fetched(rsv, resolvable),
-         {:ok, identified_schemas} <- scan_schema(raw_schema, external_id(resolvable), rsv.default_meta),
-         {:ok, cache_entries} <- create_cache_entries(identified_schemas),
-         {:ok, rsv} <- insert_cache_entries(rsv, cache_entries) do
-      resolve_meta_loop(rsv, metas_of(cache_entries))
+         {:ok, identified_schemas, rsv} <- scan_schema(rsv, raw_schema, external_id(resolvable)),
+         {:ok, cache_entries} <- create_cache_entries(identified_schemas) do
+      insert_cache_entries(rsv, cache_entries)
     else
       {:error, _} = err -> err
     end
@@ -122,31 +141,25 @@ defmodule JSV.Resolver do
     ns
   end
 
-  defp metas_of(cache_entries) do
-    cache_entries
-    |> Enum.flat_map(fn
-      {_, {:alias_of, _}} -> []
-      {_, %{meta: meta}} -> [meta]
-    end)
-    |> Enum.uniq()
+  # Fetches the meta-schema and returns the draft whose scanning rules apply to
+  # the resources that use it, as told by its core vocabulary.
+  defp resolve_meta(rsv, meta) do
+    with {:ok, rsv} <- ensure_meta_resolved(rsv, meta),
+         {:ok, vocabularies} <- fetch_vocabulary(rsv, meta) do
+      case vocabularies do
+        %{@draft7_core_vocabulary => _} -> {:ok, :draft7, rsv}
+        _ -> {:ok, :draft2020, rsv}
+      end
+    end
   end
 
-  defp resolve_meta_loop(rsv, []) do
-    {:ok, rsv}
-  end
-
-  defp resolve_meta_loop(rsv, [nil | tail]) do
-    resolve_meta_loop(rsv, tail)
-  end
-
-  defp resolve_meta_loop(rsv, [meta | tail]) when is_binary(meta) do
+  defp ensure_meta_resolved(rsv, meta) do
     with :unresolved <- check_resolved(rsv, {:meta, meta}),
          {:ok, raw_schema, rsv} <- ensure_fetched(rsv, meta),
-         {:ok, cache_entry} <- create_meta_entry(raw_schema, meta),
-         {:ok, rsv} <- insert_cache_entries(rsv, [{{:meta, meta}, cache_entry}]) do
-      resolve_meta_loop(rsv, [cache_entry.meta | tail])
+         {:ok, cache_entry} <- create_meta_entry(raw_schema, meta) do
+      insert_cache_entries(rsv, [{{:meta, meta}, cache_entry}])
     else
-      :already_resolved -> resolve_meta_loop(rsv, tail)
+      :already_resolved -> {:ok, rsv}
       {:error, _} = err -> err
     end
   end
@@ -171,43 +184,42 @@ defmodule JSV.Resolver do
 
   # Extract all $ids and anchors. We receive the top schema.
   #
-  # The top schema differs from a subschema in three ways: its `meta` is derived
-  # from `$schema` (subschemas inherit it), it is addressable both by its `$id`
-  # and by the external id it was fetched with, and it has no parent namespace.
-  # The rest (anchor keys, descriptor, recursion) is shared with `scan_subschema`.
-  defp scan_schema(top_schema, external_id, default_meta) when not is_nil(external_id) do
-    {raw_id, anchor, dynamic_anchor} = extract_keys(top_schema)
-
-    with :ok <- validate_anchor(anchor, "$anchor"),
-         :ok <- validate_anchor(dynamic_anchor, "$dynamicAnchor"),
-         {:ok, id, id_anchor} <- split_id(raw_id) do
-      anchor_names = Enum.reject([id_anchor, anchor], &is_nil/1)
-      scan_top_schema(top_schema, external_id, id, anchor_names, dynamic_anchor, default_meta)
-    end
-  end
-
-  defp scan_top_schema(top_schema, external_id, id, anchor_names, dynamic_anchor, default_meta) do
-    # For self references that target "#" or "#some/path" in the document, when
-    # the document does not have an id, we will force it (the external id).
-    ns = id || external_id
-    nss = [id, external_id] |> Enum.reject(&is_nil/1) |> Enum.uniq()
-
+  # Each schema resource is scanned with the rules of its own meta-schema. The
+  # `scope` carries what a subschema inherits from the resource containing it.
+  #
+  # The top schema differs from a subschema in three ways: it is a resource even
+  # without an `$id`, it is addressable both by its `$id` and by the external id
+  # it was fetched with, and it has no parent namespace.
+  defp scan_schema(rsv, top_schema, external_id) when not is_nil(external_id) do
     # If no metaschema is defined we use the default draft as a fallback. We
     # normalize it because many schemas use
     # "http://json-schema.org/draft-07/schema#" with a trailing "#".
-    meta = normalize_meta(Map.get(top_schema, "$schema", default_meta))
+    meta = normalize_meta(Map.get(top_schema, "$schema", rsv.default_meta))
 
-    descriptor = %Descriptor{
-      raw: top_schema,
-      meta: meta,
-      # The schema is findable by its $id and/or external id, plus its anchors.
-      aliases: nss ++ anchor_keys(nss, anchor_names, dynamic_anchor),
-      ns: ns,
-      parent_ns: nil,
-      rev_path: [external_id]
-    }
+    with {:ok, draft, rsv} <- resolve_meta(rsv, meta),
+         {:ok, id, id_anchor} <- split_id(Map.get(top_schema, "$id"), draft),
+         {:ok, anchor_names, dynamic_anchor} <- extract_anchors(top_schema, draft, id_anchor) do
+      # For self references that target "#" or "#some/path" in the document, when
+      # the document does not have an id, we will force it (the external id).
+      ns = id || external_id
+      nss = [id, external_id] |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
-    scan_schema_pairs(top_schema, ns, nss, meta, [ns], [descriptor])
+      descriptor = %Descriptor{
+        raw: top_schema,
+        meta: meta,
+        # The schema is findable by its $id and/or external id, plus its anchors.
+        aliases: nss ++ anchor_keys(nss, anchor_names, dynamic_anchor),
+        ns: ns,
+        parent_ns: nil,
+        rev_path: [external_id]
+      }
+
+      scope = %{ns: ns, nss: nss, meta: meta, draft: draft}
+
+      with {:ok, {descriptors, rsv}} <- scan_schema_pairs(top_schema, scope, [ns], {[descriptor], rsv}) do
+        {:ok, descriptors, rsv}
+      end
+    end
   end
 
   # Splits an `$id` into its base URI (used as a namespace) and an optional
@@ -216,43 +228,54 @@ defmodule JSV.Resolver do
   # JSON Schema draft 7 lets `$id` be a bare plain-name fragment ("#foo") to
   # define a location-independent identifier, _i.e._ an anchor (the spec requires
   # such an id to begin with "#"). Later drafts moved that to `$anchor` and
-  # forbid non-empty fragments in `$id`, but we accept the draft-7 form for every
-  # draft to keep a single code path.
+  # forbid non-empty fragments in `$id`.
   #
   # - no fragment              id is the base URI
   # - empty fragment ("#")     trimmed
-  # - bare plain-name fragment converted to anchor internally
+  # - bare plain-name fragment an anchor in draft 7, invalid in later drafts
   # - fragment + base URI      invalid (several ids would share one namespace)
   # - JSON pointer fragment    invalid
-  defp split_id(nil) do
+  defp split_id(empty, _draft) when empty in [nil, "#"] do
     {:ok, nil, nil}
   end
 
-  defp split_id(id) when is_binary(id) do
-    case URI.parse(id) do
-      %{fragment: nil} -> {:ok, id, nil}
-      %{fragment: ""} = uri -> {:ok, base_id(uri), nil}
-      %{fragment: "/" <> _} -> {:error, {:invalid_id_fragment, id}}
-      %{fragment: anchor} = uri -> expect_anchor_like_id(id, base_id(uri), anchor)
-    end
-  end
-
-  defp split_id(id) do
-    {:error, {:invalid_id, id}}
-  end
-
-  defp expect_anchor_like_id(_id, nil = _no_base, anchor) do
-    {:ok, nil, anchor}
-  end
-
-  defp expect_anchor_like_id(id, _base, _anchor) do
+  defp split_id("#/" <> _ = id, _draft) do
     {:error, {:invalid_id_fragment, id}}
   end
 
-  defp base_id(uri) do
-    case URI.to_string(%{uri | fragment: nil}) do
-      "" -> nil
-      base -> base
+  defp split_id("#" <> anchor, :draft7) do
+    {:ok, nil, anchor}
+  end
+
+  defp split_id("#" <> _ = id, :draft2020) do
+    {:error, {:invalid_id_fragment, id}}
+  end
+
+  defp split_id(id, _draft) when is_binary(id) do
+    case URI.parse(id) do
+      %{fragment: nil} -> {:ok, id, nil}
+      %{fragment: ""} = uri -> {:ok, URI.to_string(%{uri | fragment: nil}), nil}
+      _ -> {:error, {:invalid_id_fragment, id}}
+    end
+  end
+
+  defp split_id(id, _draft) do
+    {:error, {:invalid_id, id}}
+  end
+
+  # Returns the names that a schema defines, according to its draft. Only draft 7
+  # has names given by the $id.
+  defp extract_anchors(_schema, :draft7, id_anchor) do
+    {:ok, List.wrap(id_anchor), nil}
+  end
+
+  defp extract_anchors(schema, :draft2020, nil) do
+    anchor = Map.get(schema, "$anchor")
+    dynamic_anchor = Map.get(schema, "$dynamicAnchor")
+
+    with :ok <- validate_anchor(anchor, "$anchor"),
+         :ok <- validate_anchor(dynamic_anchor, "$dynamicAnchor") do
+      {:ok, List.wrap(anchor), dynamic_anchor}
     end
   end
 
@@ -284,54 +307,52 @@ defmodule JSV.Resolver do
     [descriptor | acc]
   end
 
-  defp scan_subschema(raw_schema, parent_ns, parent_nss, meta, path, acc) when is_map(raw_schema) do
-    {raw_id, anchor, dynamic_anchor} = extract_keys(raw_schema)
-
-    with :ok <- validate_anchor(anchor, "$anchor"),
-         :ok <- validate_anchor(dynamic_anchor, "$dynamicAnchor"),
-         {:ok, id, id_anchor} <- split_id(raw_id) do
-      anchor_names = Enum.reject([id_anchor, anchor], &is_nil/1)
-
-      # A base URI in the $id discards the current namespaces, as the sibling or
-      # nested anchors will now only relate to this id. A bare plain-name
-      # fragment ($id "#foo") keeps the current namespaces and only adds an
-      # anchor.
-      {id_aliases, ns, nss} =
-        with true <- is_binary(id),
-             {:ok, full_id} <- merge_id(parent_ns, id) do
-          {[full_id], full_id, [full_id]}
-        else
-          _ -> {[], parent_ns, parent_nss}
-        end
-
-      # We do not check for the meta $schema in subschemas, we only add the
-      # parent_ns to the descriptor.
+  defp scan_subschema(raw_schema, scope, path, acc) when is_map(raw_schema) do
+    with {:ok, id_aliases, sub_scope, {descriptors, rsv}} <- enter_resource(raw_schema, scope, acc),
+         {:ok, _id, id_anchor} <- split_id(Map.get(raw_schema, "$id"), sub_scope.draft),
+         {:ok, anchor_names, dynamic_anchor} <- extract_anchors(raw_schema, sub_scope.draft, id_anchor) do
       descriptor = %Descriptor{
         raw: raw_schema,
-        meta: meta,
-        aliases: id_aliases ++ anchor_keys(nss, anchor_names, dynamic_anchor),
-        ns: ns,
-        parent_ns: parent_ns,
+        meta: sub_scope.meta,
+        aliases: id_aliases ++ anchor_keys(sub_scope.nss, anchor_names, dynamic_anchor),
+        ns: sub_scope.ns,
+        parent_ns: scope.ns,
         rev_path: path
       }
 
-      scan_schema_pairs(raw_schema, ns, nss, meta, path, cons_descriptor(descriptor, acc))
+      scan_schema_pairs(raw_schema, sub_scope, path, {cons_descriptor(descriptor, descriptors), rsv})
     end
   end
 
-  defp scan_subschema(scalar, _parent_id, _nss, _meta, _path, acc)
+  defp scan_subschema(scalar, _scope, _path, acc)
        when is_binary(scalar)
        when is_atom(scalar)
        when is_number(scalar) do
     {:ok, acc}
   end
 
-  defp scan_subschema(list, parent_id, nss, meta, path, acc) when is_list(list) do
+  defp scan_subschema(list, scope, path, acc) when is_list(list) do
     list
     |> Enum.with_index()
     |> EnumExt.reduce_ok(acc, fn {item, index}, acc ->
-      scan_subschema(item, parent_id, nss, meta, [index | path], acc)
+      scan_subschema(item, scope, [index | path], acc)
     end)
+  end
+
+  # A new resource discards the current namespaces, as the sibling or nested
+  # anchors will now only relate to its id, and its own $schema applies.
+  # Otherwise the subschema belongs to the current resource.
+  defp enter_resource(raw_schema, scope, {descriptors, rsv} = acc) do
+    with true <- starts_resource?(raw_schema),
+         {:ok, full_id} <- merge_id(scope.ns, raw_schema["$id"]) do
+      meta = normalize_meta(Map.get(raw_schema, "$schema", scope.meta))
+
+      with {:ok, draft, rsv} <- resolve_meta(rsv, meta) do
+        {:ok, [full_id], %{ns: full_id, nss: [full_id], meta: meta, draft: draft}, {descriptors, rsv}}
+      end
+    else
+      _ -> {:ok, [], scope, acc}
+    end
   end
 
   defp validate_anchor(anchor, keyword) do
@@ -342,41 +363,19 @@ defmodule JSV.Resolver do
     end
   end
 
-  defp extract_keys(schema) do
-    id =
-      case Map.fetch(schema, "$id") do
-        {:ok, id} -> id
-        :error -> nil
-      end
-
-    anchor =
-      case Map.fetch(schema, "$anchor") do
-        {:ok, anchor} -> anchor
-        :error -> nil
-      end
-
-    dynamic_anchor =
-      case Map.fetch(schema, "$dynamicAnchor") do
-        {:ok, dynamic_anchor} -> dynamic_anchor
-        :error -> nil
-      end
-
-    {id, anchor, dynamic_anchor}
-  end
-
-  defp scan_schema_pairs(schema, parent_id, nss, meta, path, acc) do
+  defp scan_schema_pairs(schema, scope, path, acc) do
     EnumExt.reduce_ok(schema, acc, fn {k, v}, acc ->
       case Schema.descend_context(:schema, k, v) do
-        :schema -> scan_subschema(v, parent_id, nss, meta, [k | path], acc)
-        :schema_map -> scan_generic_map(v, parent_id, nss, meta, [k | path], acc)
+        :schema -> scan_subschema(v, scope, [k | path], acc)
+        :schema_map -> scan_generic_map(v, scope, [k | path], acc)
         :data -> {:ok, acc}
       end
     end)
   end
 
-  defp scan_generic_map(map, parent_id, nss, meta, path, acc) do
+  defp scan_generic_map(map, scope, path, acc) do
     EnumExt.reduce_ok(map, acc, fn {name, subschema}, acc ->
-      scan_subschema(subschema, parent_id, nss, meta, [name | path], acc)
+      scan_subschema(subschema, scope, [name | path], acc)
     end)
   end
 
@@ -579,11 +578,14 @@ defmodule JSV.Resolver do
   end
 
   defp fetch_pointer(cache, {:pointer, ns, docpath}) do
-    with {:ok, %Resolved{raw: raw, meta: meta, ns: ns, parent_ns: parent_ns, rev_path: rev_path}} <-
+    with {:ok, %Resolved{raw: raw, ns: ns, parent_ns: parent_ns, rev_path: rev_path}} <-
            fetch_local(cache, ns, :dealias),
          {:ok, [sub | _] = parent_chain} <- fetch_docpath(raw, docpath),
          :ok <- check_pointed_schema(sub, docpath),
-         {:ok, ns, parent_ns} <- derive_docpath_ns(parent_chain, ns, parent_ns) do
+         {:ok, ns, parent_ns} <- derive_docpath_ns(parent_chain, ns, parent_ns),
+         # The pointed schema uses the meta-schema of the innermost resource
+         # containing it.
+         {:ok, %Resolved{meta: meta}} <- fetch_local(cache, ns, :dealias) do
       {:ok,
        %Resolved{
          raw: sub,
@@ -664,16 +666,16 @@ defmodule JSV.Resolver do
 
   # TODO(Draft7-removal) remove derive_docpath_ns/3, this is only to support Draft7 where we
   # must keep the parent_ns around in a %Resolved{}
-  defp derive_docpath_ns([%{"$id" => id} | [_ | _] = tail], parent_ns, parent_parent_ns) do
-    # Recursion first to go back to the top schema of the docpath
-    with {:ok, parent_ns, _parent_parent_ns} <- derive_docpath_ns(tail, parent_ns, parent_parent_ns),
-         {:ok, new_ns} <- RNS.derive(parent_ns, id) do
-      {:ok, new_ns, parent_ns}
+  defp derive_docpath_ns([schema | [_ | _] = tail], parent_ns, parent_parent_ns) do
+    if starts_resource?(schema) do
+      # Recursion first to go back to the top schema of the docpath
+      with {:ok, parent_ns, _parent_parent_ns} <- derive_docpath_ns(tail, parent_ns, parent_parent_ns),
+           {:ok, new_ns} <- RNS.derive(parent_ns, Map.fetch!(schema, "$id")) do
+        {:ok, new_ns, parent_ns}
+      end
+    else
+      derive_docpath_ns(tail, parent_ns, parent_parent_ns)
     end
-  end
-
-  defp derive_docpath_ns([_sub_no_id | [_ | _] = tail], parent_ns, parent_parent_ns) do
-    derive_docpath_ns(tail, parent_ns, parent_parent_ns)
   end
 
   defp derive_docpath_ns([_single], ns, parent_ns) do

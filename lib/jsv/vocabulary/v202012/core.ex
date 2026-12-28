@@ -2,7 +2,7 @@ defmodule JSV.Vocabulary.V202012.Core do
   alias JSV.Builder
   alias JSV.Key
   alias JSV.Ref
-  alias JSV.Resolver.Resolved
+  alias JSV.Resolver
   alias JSV.Validator
   alias JSV.Vocabulary
   use JSV.Vocabulary, priority: 100
@@ -70,29 +70,29 @@ defmodule JSV.Vocabulary.V202012.Core do
     {[{:ref, kind_as_eval_path, Key.of(ref)} | acc], builder}
   end
 
-  # If the ref is a pointer but points to a schema with an $id we will swap the
-  # ref to target that ID instead, so we can support skipping over boundaries
-  # when resolving dynamic refs by not adding intermediary scopes.
-  defp maybe_swap_ref(%{kind: :pointer} = ref, builder) do
+  # If the ref is a pointer but points to a schema resource we will swap the ref
+  # to target its ID instead, so we can support skipping over boundaries when
+  # resolving dynamic refs by not adding intermediary scopes.
+  @doc false
+  @spec maybe_swap_ref(Ref.t(), Builder.t()) :: {Ref.t(), Builder.t()}
+  def maybe_swap_ref(%{kind: :pointer} = ref, builder) do
     builder = Builder.ensure_resolved!(builder, ref)
-    resolved = Builder.fetch_resolved!(builder, Key.of(ref))
+    %{raw: raw, ns: ns} = Builder.fetch_resolved!(builder, Key.of(ref))
 
-    case resolved do
-      %Resolved{raw: %{"$id" => _}, ns: ns} ->
-        {:ok, new_ref} = Ref.parse(ns, builder.ns)
-        {new_ref, builder}
-
-      _ ->
-        {ref, builder}
+    if Resolver.starts_resource?(raw) do
+      {:ok, new_ref} = Ref.parse(ns, builder.ns)
+      {new_ref, builder}
+    else
+      {ref, builder}
     end
   end
 
-  defp maybe_swap_ref(ref, builder) do
+  def maybe_swap_ref(ref, builder) do
     {ref, builder}
   end
 
   # Look for a dynamic anchor in this schema resource without looking down in
-  # subschemas that define their own $id. The resource is not required to
+  # subschemas that start their own resource. The resource is not required to
   # declare an $id itself, as is typically the case for a root schema.
 
   defp find_local_dynamic_anchor(raw_schema, anchor) when is_map(raw_schema) do
@@ -101,16 +101,15 @@ defmodule JSV.Vocabulary.V202012.Core do
     end
   end
 
-  defp do_find_local_dynamic_anchor(%{"$id" => _}, _anchor) do
-    :error
-  end
-
   defp do_find_local_dynamic_anchor(%{} = raw_schema, anchor) do
-    case raw_schema do
-      %{"$dynamicAnchor" => ^anchor} ->
+    cond do
+      Resolver.starts_resource?(raw_schema) ->
+        :error
+
+      match?(%{"$dynamicAnchor" => ^anchor}, raw_schema) ->
         :ok
 
-      %{} ->
+      true ->
         raw_schema
         |> Map.drop(["properties"])
         |> Map.values()
