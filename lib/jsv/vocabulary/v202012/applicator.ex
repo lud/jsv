@@ -525,8 +525,13 @@ defmodule JSV.Vocabulary.V202012.Applicator do
 
   def validate_keyword({:not, schema}, data, vctx) do
     case Validator.validate_detach(data, :not, schema, vctx) do
-      {:ok, data, vctx} -> {:error, Validator.with_error(vctx, :not, data, [])}
-      {:error, _} -> {:ok, data, vctx}
+      {:ok, _, %{eval_path: eval_path, schema_path: schema_path}} ->
+        not_vctx = %{vctx | eval_path: eval_path, schema_path: schema_path}
+        %{errors: errors} = Validator.with_error(not_vctx, :not, data, [])
+        {:error, %{vctx | errors: errors}}
+
+      {:error, _} ->
+        {:ok, data, vctx}
     end
   end
 
