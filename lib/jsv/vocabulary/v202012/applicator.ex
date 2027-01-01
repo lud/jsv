@@ -481,13 +481,13 @@ defmodule JSV.Vocabulary.V202012.Applicator do
   def validate_keyword({:jsv@contains, {subschema, n_min, n_max}}, data, vctx) when is_list(data) do
     # We need to keep the validator struct for validated items as they have to
     # be flagged as evaluated for unevaluatedItems support.
-    {:ok, count, vctx} =
+    {count, vctx} =
       data
       |> Enum.with_index()
-      |> Validator.reduce(0, vctx, fn {item, index}, count, vctx ->
+      |> Enum.reduce({0, vctx}, fn {item, index}, {count, vctx} ->
         case Validator.validate_in_detach(item, index, :contains, subschema, vctx) do
-          {:ok, _, vctx} -> {:ok, count + 1, vctx}
-          {:error, _} -> {:ok, count, vctx}
+          {:ok, _, vctx} -> {count + 1, vctx}
+          {:error, _} -> {count, vctx}
         end
       end)
 
