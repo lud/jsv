@@ -26,6 +26,8 @@ The following validations work when the data is a `Decimal` struct:
   the minimum.
 - `multipleOf`: validates that a Decimal value is a multiple of the given
   number.
+- `uniqueItems`: compares Decimal values by value with integers, whole floats and
+  other Decimals, including values nested in arrays and objects.
 
 
 ## Examples
@@ -84,7 +86,6 @@ JSV.validate(data, root)
 
 The following validations do not support nested Decimal values:
 
-- `uniqueItems`: arrays containing Decimal values.
 - `const`: when the constant value contains Decimal values.
 - `enum`: when the enum values contain Decimal values.
 
@@ -92,8 +93,7 @@ This is because while we could make a simple check for values that are just a
 decimal struct, those keywords can validate arbitrarily nested data.
 
 JSV will not perform a deep comparison between data and a `const` or `enum`
-value, or between items of an array when using `uniqueItems`, but rather just
-use the `==` operator for speed.
+value, but rather just use the `==` operator for speed.
 
 We believe that handling those cases is out of JSV's scope, as enums and consts
 are most often used with strings or atoms representing states, roles,
@@ -101,3 +101,6 @@ categories, tags, _etc._
 
 Custom vocabularies can be added to implement deep matching with support for
 decimal comparisons.
+
+With `uniqueItems`, a Decimal and a float with the same fractional value, such as
+`Decimal.new("1.5")` and `1.5`, are different items.

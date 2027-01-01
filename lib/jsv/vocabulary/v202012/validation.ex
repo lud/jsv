@@ -432,18 +432,48 @@ defmodule JSV.Vocabulary.V202012.Validation do
     []
   end
 
+  # Builds a key that is the same for two items that JSON Schema holds equal:
+  # numbers of the same value get the same form, at any depth.
   with_decimal do
     defp unique_item_key(%Decimal{} = item) do
       if Decimal.integer?(item) do
         Decimal.to_integer(item)
       else
-        Decimal.normalize(item)
+        # Decimal.normalize/1 rounds to the precision of the context
+        strip_trailing_zeros(item)
       end
     end
   end
 
+  defp unique_item_key(item) when is_float(item) do
+    if Math.fractional_is_zero?(item) do
+      trunc(item)
+    else
+      item
+    end
+  end
+
+  defp unique_item_key(item) when is_list(item) do
+    Enum.map(item, &unique_item_key/1)
+  end
+
+  # :maps.map/2 also accepts structs and keeps their module
+  defp unique_item_key(item) when is_map(item) do
+    :maps.map(fn _, value -> unique_item_key(value) end, item)
+  end
+
   defp unique_item_key(item) do
     item
+  end
+
+  with_decimal do
+    defp strip_trailing_zeros(%Decimal{coef: coef, exp: exp} = decimal) when rem(coef, 10) == 0 do
+      strip_trailing_zeros(%{decimal | coef: div(coef, 10), exp: exp + 1})
+    end
+
+    defp strip_trailing_zeros(decimal) do
+      decimal
+    end
   end
 
   defp validate_any_type([t | rest], ts, data, vctx) do
